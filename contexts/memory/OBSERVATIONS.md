@@ -138,3 +138,20 @@ Date: 2026-11-27
 🟡 Medium: [偏好] devDB 要建與 mis 同級的帳號時,AI 先指出它與權限集中化方向相反並提出較小權限方案。zawa 說明這是 dev 庫、不用那麼小心,要求比照 zawa_chiu,AI 照辦並在 history 記軌跡。dev 庫的權限決定可以較寬鬆,prod 不適用。
 🟢 Low: [決策] /orca-onboard 只需在 orca UI 設 setup hook,archive 不用設:orca-setup.sh 只建 symlink,worktree 收掉時 symlink 自然消失。go-accounting-etl 已套用。orca CLI 沒有設 hook 的命令,這步由 zawa 手動做。
 🟢 Low: [發現] hr 寄信流程:前端呼叫 Supabase Edge Function(send-payslip、send-schedule),函式驗身分與 MFA 後從資料庫取收件人,再打 Brevo API。stocktake 的採購信沿用同一套做法。
+
+Date: 2026-11-30
+
+🔴 High: [經驗] hr 把 mock 和雲端兩份寫法併成一份(假 Supabase)時,測試只跑 mock 半段,雲端半段從沒被測到,所以藏了好幾個線上 bug。已修的有:員工存檔漏 import 導致薪酬個資沒寫入(v1.25.2 起,v1.27.16 修)、加班核准存不進去(v1.27.13)、編輯停用店被改回啟用、編輯留停員工被改回在職(v1.27.18)、店長存費率靜默失敗(v1.27.15)。
+🔴 High: [約束] psapi-dotnet RD01-7171 規劃時,aux 查 DB 把 dev 連線字串(含密碼)印進工具輸出。派 aux 查 DB 要明說不得讀 .env 後印出,改用不讀 .env 的查詢腳本;密碼若曾外露,提醒 zawa 換掉。
+🟡 Medium: [專案狀態] hr 假 Supabase 遷移已完成第 1 到 4 批和第 7 批(帳號、角色、稽核、admin-users、發佈班表),線上到 v1.27.24。剩第 5 批(薪資表,含 send-payslip)、第 6 批(收支)、第 8 批(刪所有 mock 分支)。進度與路線記在 docs/issues/261126data-fake-client-batch*.md。
+🟡 Medium: [決策] hr 補登打卡、請休、排休、工時更正、排班、週範本,一律依員工所屬店(employees.store_id)記店別,跨店支援也記所屬店,與打卡機一致。所屬店空值才退回舊規則。讀所屬店遇到錯誤要報錯、不寫入,不可靜默退回主店。
+🟡 Medium: [發現] hr prod 目前只有一家店,三張表店別與員工所屬店不一致都是 0 筆,已產薪月份不受影響。多店上線前要重跑 docs/issues/261126cloud-data-gaps.md 檔尾的查詢。稽核紀錄沒記員工換店,換店後查不出舊紀錄原屬哪家店。
+🟡 Medium: [偏好] zawa 確認過的名詞表定義,子代理或 AI 不得擅自改寫。hr 收尾時子代理改了「員工所屬店」的定義,zawa 要求恢復原句。要改已確認的定義,先用白話問 zawa。
+🟡 Medium: [專案狀態] hr 11/30 第二次 /improve-codebase-architecture 掃出 7 項,批次做完 2、3、7 項(v1.27.25 到 v1.27.27):員工載入任一段查詢失敗就報錯、日期字串運算收進 lib/date-str.js、後台 15 頁開頭收進 admin/js/page-boot.js。第 6 項(Edge Function 開頭,含 punch)要單獨上線。第 1 項打卡配對要先決定跨午夜班歸哪天。
+🟡 Medium: [偏好] zawa 覺得 hr 這輪 improve 做太久,沒有嚴重 bug 就收工。之後 improve 類工作要控制範圍與批數。他也會授權「挑幾個無相關的、不用問我、直接做」,此時 AI 自己挑,避開改同一批檔案的項目。
+🟡 Medium: [專案狀態] stocktake v1.3.3 到 v1.3.5:盤點量一次載入、品項儲存規則抽成 lib/item-save.js、採購候選前後端共用 buildCandidates、寄信流程抽成 handler.js。候選 3(品項形狀統一)zawa 決定先不做,等加品項欄位時再做。tmp/arch-261127.md 保留給候選 3、6、7。
+🟡 Medium: [約束] stocktake 這台機器沒有 deno,Edge Function 的 index.ts 無法型別檢查。只能靠審查逐行對照,加上部署後用 OPTIONS、無憑證、anon key 三種請求驗啟動。部署 Edge Function 需 zawa 對該次明確授權。
+🟡 Medium: [決策] store-menu 菜單改成 menu.yaml 加 HTML 範本,以 Playwright 輸出 A4 PDF 與 PNG,價格不與 food_delivery 共用。AGENTS.md 要在 main,新 session 才讀得到,所以先合 main 並刪合併後的 feature branch。升級肉 +15、加量 +30、升級肉加量 +45,組合肉標示 zawa 說櫃台已寫,不放進菜單。
+🟢 Low: [發現] store-menu 本機缺 libasound2t64(要 sudo,未裝),產 PDF 前要設環境變數,做法在 AGENTS.md。這台沒有 gh,改 GitHub 預設分支要 zawa 在網頁操作。
+🟡 Medium: [專案狀態] food_delivery 的 Google 試算表「價目」表新增 H 欄 foodpanda 實收(加權平均估計)與 I 欄 Uber 實收(Uber 價 × (1 − 33.5%)),鍋底加價從 J1 移到 L1。兩平台實收約相同,鍋底 Uber 多 3~4 元。
+🟡 Medium: [專案狀態] psapi-dotnet RD01-7171 在 zawachiu/rd01-7171 完成:遊戲紀錄 5 支 endpoint 加 fb_type(0 一般、1~3 買特色種類),新增 GET /Feed/BuyFeatureSummary,查詢上限 31 天,v1.4.30 待合 master。f_sn 與買特色無關,舊文件已更正。BuyFeatureLog 有同樣 public 快取漏洞,另開單。
