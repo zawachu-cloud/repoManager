@@ -21,7 +21,7 @@
 
 位於 `~/orca/projects/` 或 `~/proj/my/`。每個專案一行用途,細節放該 repo 的 AGENTS.md。只寫用途與方向,不寫憑證與資料內容(姓名、薪資數字等)。
 
-- `hr`:小型公司人事薪資、排班打卡、收支記帳(Supabase + Cloudflare)。近期:LINE Pay 入帳日與手續費記帳、晚退偵測(30 分門檻)。
+- `hr`:小型公司人事薪資、排班打卡、收支記帳(Supabase + Cloudflare)。近期:架構整併(日期運算、後台開場守衛、Edge Function 共用開場、supabase-js 鎖版,v1.27.32);待辦全站 HTML 跳脫。LINE Pay 入帳日與手續費記帳、晚退偵測(30 分門檻)。
 - `hr_db`:hr 的資料庫實驗場。查詢、驗證計薪假設、起草 migration 草案;select 預設 prod,其餘寫入預設 dev。
 - `income_ana`:火鍋店營收與人力成本分析。方向:用 hr ledger 實數重算 10 月損益、補齊完整 11 月營業額。
 - `line`:<待補>
