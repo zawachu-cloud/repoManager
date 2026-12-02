@@ -34,6 +34,7 @@
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
 - `store-menu`:巴豆夭火鍋店 A4 點餐單,改 `menu.yaml` 由 HTML 範本輸出 PDF/PNG。近期:待確認版面、叮嚀字級、logo 描成向量。
+- `ansible`:遊戲服務的 Ansible 部署(dev/QA 在 10.81,8080 部署服務),維運版本用 make package 發佈到 10.9。近期:taskscheduling 部署排除 app/google-drive-credentials.json(保留現行檔);打包排除 dev/qa group_vars 並補稽核規則(v1.0.27)。
 
 ## 工作偏好(已確認)
 
