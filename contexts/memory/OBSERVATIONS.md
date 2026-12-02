@@ -86,9 +86,7 @@ Date: 2026-11-25
 
 🟡 Medium: [決策] close session 新增第 4 步「清理暫存」(`docs/repo-standard.md` §3):本 session 由 AI 建立、工作已完成的 `tmp/` 檔(plan-*、review-*、arch-*、log-*、下載的參考原文、.bak、下載暫存)直接刪;zawa 放的資料、舊 session 留下或來源不明、工作未完成的檔先問。只刪 `tmp/` 內的檔,逐檔刪,不用 `rm -rf`,空目錄用 `rmdir`,`tmp/` 本身保留。理由:zawa 已授權這類刪除,範圍以外仍依「破壞性動作先確認」。
 
-🟡 Medium: [專案狀態] Kiro 新版 session(從 orca/ACP 開的)存在 `~/.kiro/sessions/<sha256(工作目錄路徑) 前 16 碼>/sess_<UUID>/`,檔案為 `session.json` + `messages.jsonl`,與舊格式 `~/.kiro/sessions/cli/<id>.json` + `.jsonl` 並存。舊的匯出只掃 cli/,因此 `/close-session` 找不到新格式 session,回報 `session metadata not found`;每日 cron 也漏匯新格式(約 40 個 11/19 起的 session)。
-
-🟡 Medium: [決策] 修正:ai_session_export commit d0387ba 新增 `sources/kiro_workspace.py` 與 `--kiro-workspace-root`(預設 ~/.kiro/sessions),兩種格式都掃、輸出到同一個 kiro/ 資料夾;新格式只匯出 user 與 assistant 文字,子代理不匯出。新格式的 project_directory 是 orca 工作目錄,zawa 同意照實記錄。文件已更新於 docs/context-system.md §2a。
+🟡 Medium: [決策] Kiro 新版 session(orca/ACP 開的)存在 `~/.kiro/sessions/<hash>/sess_<UUID>/`(session.json + messages.jsonl),舊匯出只掃 cli/ 所以漏匯。ai_session_export d0387ba 加 kiro_workspace.py,兩種格式都掃,新格式只匯 user/assistant 文字,project_directory 照實記 orca 工作目錄。見 docs/context-system.md §2a。
 
 Date: 2026-11-26
 
@@ -97,8 +95,6 @@ Date: 2026-11-26
 🟢 Low: [決策] mattpocock to-spec 的完整情境清單與 prior art 欄位評估過,zawa 決定先不加進 plan-template.md,之後有需要再議。
 
 🟡 Medium: [待辦] 專案搬到 ~/orca/projects 延後:zawa 要先用 orca 2~3 週再決定,期間不動作。現況 repoManager 有兩份 clone(~/proj/my/repoManager 是 cron 使用,~/orca/projects/repoManager 是 orca 使用),都推同一個 main;文件與腳本仍有多處寫死 ~/proj/my。
-
-🟡 Medium: [偏好] 提議拆檔時要明說原因是檔案太大(目前行數與超過的門檻),否則 zawa 不知道為什麼要拆。已寫進 rules/USER.md。
 
 Date: 2026-11-26
 
@@ -110,7 +106,7 @@ Date: 2026-11-26
 🟡 Medium: [專案狀態] psapi-dotnet 錯誤碼寫死數字已改成 3 個 enum(HostApiErrorCode、HostErrorLogAction、HostErrorLogCode),新增掃描測試防再寫死,數值與行為不變。v1.4.23 之後累積 6 個未發版 commit,下次發版要整理 release note。
 🟡 Medium: [發現] ansible 的 DB migration 有共通缺陷:版本號在套件或 SQL 檢查前就寫入,SQL 缺檔時版本表仍記已套用。jp 與 gameapi server 已改成檢查通過後才寫版本;backstage、gameapi 的 migration 仍有同寫法,待修。jp 的 DB 密碼檔放 ~/.config/ansible,不進版控。
 🟡 Medium: [發現] gameapi 的 systemd 範本把 ASPNETCORE_ENVIRONMENT 寫死 Development,三個環境共用,所以 prod 也開 swagger 並回傳例外細節。決定全面移除 swagger。部署健康檢查要先改打 /Version,且 ansible 要比新 tag 先上。prod LB 與監控是否打 /swagger 要先問維運。
-🟡 Medium: [專案狀態] hr v1.27.1 上線(repo 第一個 tag),是 /improve-codebase-architecture 首次實跑:掃出 9 項,先做薪資前處理共用。排班預估改與實際產薪走同一段,含到職折算與請假扣款,不含離職結清、季獎金、12 月國定假日加倍。其餘 7 項待排,最大的是資料存取層無測試。
+🟡 Medium: [專案狀態] hr 首輪 /improve-codebase-architecture 掃出 9 項,v1.27.1 到 v1.27.9 完成:薪資前處理共用(排班預估與產薪同一段,不含離職結清、季獎金、12 月國定假日加倍)、台灣時間收進 lib/taipei-time.js、跳脫與金額格式收進 lib/format.js、LINE Pay 寫入失敗補償還原、core.js 與 4 個大檔拆子目錄。候選 7(工資上限規則兩份)觀望。
 🟡 Medium: [專案狀態] hr 記帳:LINE Pay 入帳日依結算單比對,規則是交易日後第 2 個銀行營業日(不是日曆 +2),併入自動扣手續費勾選框。v1.25.4 把類別欄改成選收入/支出,新增後保留方向、管道、日期,方便連續記帳。
 🟡 Medium: [偏好] zawa 看不懂用日期、編號指稱筆記的整理項目。需要他決定的事要寫成白話問題;合併重複筆記這類 AI 能自己決定的維護,直接做,不列合併清單。
 🟢 Low: [專案狀態] repoManager 的 heartbeat.py 超過 400 行,已拆成三個檔(各約 120~200 行),28 項測試通過。週三回顧現在同時讀 ~/orca/projects 與 ~/proj/my。
@@ -127,8 +123,7 @@ Date: 2026-11-27
 🟡 Medium: [偏好] psapi-dotnet 是 zawa 單人專案:feature branch 做完、測試全綠、無衝突就直接合 master,不開 MR。只加 log 或只改文件這類 QA 不用測的變更不單獨打 tag,先寫 release note,下次發版併入;需要上 dev 驗證的才打 tag。已寫進 AGENTS.md。
 🟡 Medium: [偏好] psapi-dotnet 的 QA 由 QA 自己部署、自己驗,AI 只做到 dev 驗證,回報時不再把部署 QA 或 QA 驗證列成待辦。有特例時 zawa 自己處理。
 🟡 Medium: [決策] /pipeline 新增批次模式(`/pipeline 批次做 A、B、C`):開頭把所有待決事項合成一輪問完,之後不再互動;新待決事項就先擱著做下一項;大型高風險項單獨開 session;約 5 個中型任務換 session。起因:hr 一批任務被切成多個 session。
-🟡 Medium: [專案狀態] hr 照 /improve-codebase-architecture 報告上線 v1.27.2 到 v1.27.9:台灣時間換算收進 lib/taipei-time.js、HTML 跳脫與金額格式收進 lib/format.js、LINE Pay 兩筆寫入失敗時補償還原、core.js 與 4 個大檔拆子目錄。候選 7(工資上限規則兩份)先觀望。
-🟡 Medium: [決策] hr 資料存取層重構採方案 A:mock 模式改用記憶體裡的假 Supabase(lib/fake-supabase/),資料函式只留雲端寫法,測試才跑得到雲端那段。真 RLS 測試之後另開題目。共 8 批,v1.27.10 完成試點(stores、punches),第 2 批計畫已寫好待實作。遷移時發現的線上既有落差一律列單,不順手修。
+🟡 Medium: [決策] hr 資料存取層採方案 A:mock 改用記憶體假 Supabase(lib/fake-supabase/),資料函式只留雲端寫法;真 RLS 測試另開題。共 8 批,已完成 1 到 4、7 批(線上到 v1.27.24),剩第 5 批(薪資表含 send-payslip)、第 6 批(收支)、第 8 批(刪 mock 分支)。遷移發現的線上落差列單不順手修。進度見 docs/issues/261126data-fake-client-batch*.md。
 🟡 Medium: [專案狀態] stocktake v1.3.0 到 v1.3.2:店長逐項設半單位與安全量,店員盤點時看不到安全量。只有店長與老闆有「採購」鍵,按下後依廠商彙整低於安全量的品項,經 Edge Function 與 Brevo 寄給多位收件者。不做 10 天自動換算,防重複寄送暫不做。
 🟢 Low: [決策] Supabase 存取權杖屬於帳號層級,同帳號的 hr 與 stocktake 可共用。zawa 自己把它複製進 stocktake 的 .env,AI 不自行讀別的 repo 的憑證,等 zawa 授權。Brevo 金鑰則每個專案各產一把,只由 zawa 貼進 Supabase Secrets。
 🟡 Medium: [決策] food_delivery 的 Uber 建議價目標是兩平台每單實收相同:Uber 價 = foodpanda 上架價 × 0.794(foodpanda 抽成 35%、Uber 33.5%,不含提袋費)。鍋底另加價,使最低價為 160,全部鍋底平移,保留價差。參數放 Google 試算表,抽成變動時改參數格即可。
@@ -143,13 +138,12 @@ Date: 2026-11-30
 
 🔴 High: [經驗] hr 把 mock 和雲端兩份寫法併成一份(假 Supabase)時,測試只跑 mock 半段,雲端半段從沒被測到,所以藏了好幾個線上 bug。已修的有:員工存檔漏 import 導致薪酬個資沒寫入(v1.25.2 起,v1.27.16 修)、加班核准存不進去(v1.27.13)、編輯停用店被改回啟用、編輯留停員工被改回在職(v1.27.18)、店長存費率靜默失敗(v1.27.15)。
 🔴 High: [約束] psapi-dotnet RD01-7171 規劃時,aux 查 DB 把 dev 連線字串(含密碼)印進工具輸出。派 aux 查 DB 要明說不得讀 .env 後印出,改用不讀 .env 的查詢腳本;密碼若曾外露,提醒 zawa 換掉。
-🟡 Medium: [專案狀態] hr 假 Supabase 遷移已完成第 1 到 4 批和第 7 批(帳號、角色、稽核、admin-users、發佈班表),線上到 v1.27.24。剩第 5 批(薪資表,含 send-payslip)、第 6 批(收支)、第 8 批(刪所有 mock 分支)。進度與路線記在 docs/issues/261126data-fake-client-batch*.md。
 🟡 Medium: [決策] hr 補登打卡、請休、排休、工時更正、排班、週範本,一律依員工所屬店(employees.store_id)記店別,跨店支援也記所屬店,與打卡機一致。所屬店空值才退回舊規則。讀所屬店遇到錯誤要報錯、不寫入,不可靜默退回主店。
 🟡 Medium: [發現] hr prod 目前只有一家店,三張表店別與員工所屬店不一致都是 0 筆,已產薪月份不受影響。多店上線前要重跑 docs/issues/261126cloud-data-gaps.md 檔尾的查詢。稽核紀錄沒記員工換店,換店後查不出舊紀錄原屬哪家店。
 🟡 Medium: [偏好] zawa 確認過的名詞表定義,子代理或 AI 不得擅自改寫。hr 收尾時子代理改了「員工所屬店」的定義,zawa 要求恢復原句。要改已確認的定義,先用白話問 zawa。
 🟡 Medium: [專案狀態] hr 11/30 第二次 /improve-codebase-architecture 掃出 7 項,批次做完 2、3、7 項(v1.27.25 到 v1.27.27):員工載入任一段查詢失敗就報錯、日期字串運算收進 lib/date-str.js、後台 15 頁開頭收進 admin/js/page-boot.js。第 6 項(Edge Function 開頭,含 punch)要單獨上線。第 1 項打卡配對要先決定跨午夜班歸哪天。
 🟡 Medium: [偏好] zawa 覺得 hr 這輪 improve 做太久,沒有嚴重 bug 就收工。之後 improve 類工作要控制範圍與批數。他也會授權「挑幾個無相關的、不用問我、直接做」,此時 AI 自己挑,避開改同一批檔案的項目。
-🟡 Medium: [專案狀態] stocktake v1.3.3 到 v1.3.5:盤點量一次載入、品項儲存規則抽成 lib/item-save.js、採購候選前後端共用 buildCandidates、寄信流程抽成 handler.js。候選 3(品項形狀統一)zawa 決定先不做,等加品項欄位時再做。tmp/arch-261127.md 保留給候選 3、6、7。
+🟡 Medium: [專案狀態] stocktake v1.3.3 到 v1.3.9:盤點量一次載入、品項儲存抽成 lib/item-save.js、採購候選共用 buildCandidates、寄信抽成 handler.js;v1.3.6 先修盤點寫錯品項,再整理盤點進度模組;v1.3.8 不顯示停用供應商;v1.3.9「來源廠商」改「供應商」(卡片「來源:A、B」保留)。候選 3(品項形狀統一)待加品項欄位再做,tmp/arch-261127.md 留給候選 3、6、7。
 🟡 Medium: [約束] stocktake 這台機器沒有 deno,Edge Function 的 index.ts 無法型別檢查。只能靠審查逐行對照,加上部署後用 OPTIONS、無憑證、anon key 三種請求驗啟動。部署 Edge Function 需 zawa 對該次明確授權。
 🟡 Medium: [決策] store-menu 菜單改成 menu.yaml 加 HTML 範本,以 Playwright 輸出 A4 PDF 與 PNG,價格不與 food_delivery 共用。AGENTS.md 要在 main,新 session 才讀得到,所以先合 main 並刪合併後的 feature branch。升級肉 +15、加量 +30、升級肉加量 +45,組合肉標示 zawa 說櫃台已寫,不放進菜單。
 🟢 Low: [發現] store-menu 本機缺 libasound2t64(要 sudo,未裝),產 PDF 前要設環境變數,做法在 AGENTS.md。這台沒有 gh,改 GitHub 預設分支要 zawa 在網頁操作。
@@ -172,4 +166,3 @@ Date: 2026-12-02
 🟡 Medium: [偏好] devDB 新增帳號時,AI 提醒拼法可能有誤,zawa 回「不用糾正」。帳號名一律照 zawa 打的字建,不再糾正拼寫。權限比照指定的既有帳號 1:1 複製並逐行比對,history 與盤點表要補記。
 🟡 Medium: [專案狀態] ansible v1.0.27:taskscheduling 部署排除 app/google-drive-credentials.json(換版前備份、換版後還原)。v1.0.26 誤含 dev/qa 的 group_vars,已改依檔名規則排除並在 verify_package.sh 補檢查。v1.0.26 zawa 決定不刪,留給保留最新 3 版機制清掉。
 🟡 Medium: [經驗] 本地 branch 落後遠端且有重複 commit 時,用 `git rebase origin/main`,不用 `reset --hard`。rebase 遇未 commit 改動會拒絕,重複 commit 會自動略過。先跑 `git cherry -v origin/main` 確認。
-🟡 Medium: [決策] stocktake 先單獨小修盤點寫錯品項 bug(v1.3.6),再做盤點進度模組整理。盤點畫面不顯示停用供應商(v1.3.8)。名詞「來源廠商」定案為「供應商」,畫面、email、文件同步改,卡片上的「來源:A、B」保留(v1.3.9)。

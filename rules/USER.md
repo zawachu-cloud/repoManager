@@ -21,20 +21,21 @@
 
 位於 `~/orca/projects/` 或 `~/proj/my/`。每個專案一行用途,細節放該 repo 的 AGENTS.md。只寫用途與方向,不寫憑證與資料內容(姓名、薪資數字等)。
 
-- `hr`:小型公司人事薪資、排班打卡、收支記帳(Supabase + Cloudflare)。近期:架構整併(日期運算、後台開場守衛、Edge Function 共用開場、supabase-js 鎖版,v1.27.32);待辦全站 HTML 跳脫。LINE Pay 入帳日與手續費記帳、晚退偵測(30 分門檻)。
+- `hr`:人事薪資、排班打卡、收支記帳。近期:假 Supabase 遷移(剩薪資表、收支、刪 mock)、工時更正每段班一筆(v1.28.0)。
 - `hr_db`:hr 的資料庫實驗場。查詢、驗證計薪假設、起草 migration 草案;select 預設 prod,其餘寫入預設 dev。
 - `income_ana`:火鍋店營收與人力成本分析。方向:用 hr ledger 實數重算 10 月損益、補齊完整 11 月營業額。
 - `line`:<待補>
-- `stocktake`:店員用手機盤點庫存並預估可用天數。獨立 Supabase,盤點保留 3 年。近期:半單位盤點、安全量與店長寄出採購建議 email(Edge Function + Brevo);架構整理(v1.3.3–v1.3.7:盤點畫面狀態集中到盤點進度模組與視圖對照表、修管理後回盤點寫錯品項);發布固定在 main 打 tag(從 v1.3.7 起);盤點畫面不顯示停用供應商(v1.3.8);名詞「來源廠商」定案為「供應商」,畫面與採購 email 同步改字(v1.3.9)。
+- `stocktake`:店員手機盤點庫存與採購建議信。近期:「來源廠商」改「供應商」、停用供應商不顯示(v1.3.9);品項形狀統一待加欄位再做。
 - `innerDoc`:公司人事表單(試用期、離職、資遣、招募)的 Markdown 原始檔與 PDF 轉出,改 md 再轉檔。
 - `modelRouting`:<待補>
-- `repoManager`:repo 標準、開收 repo 的 skill、context 系統(規則與記憶)、planner/code/aux model routing 與 shell 權限規則。近期:新增 /orca-onboard skill(既有 repo 的本機機密集中到 ~/.config/<repo>/ 單一來源 + 通用 orca-setup.sh,開 workspace 自動 symlink);週三回顧改為直接合併重複筆記。
+- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:/pipeline v2(TDD 加審查)、名詞表、improve-codebase-architecture。
 - `food_delivery`:火鍋店外送平台定價(foodpanda vs Uber Eats 實收比較),用 Sheets API 把 Uber 建議價同步到 Google 試算表。近期:foodpanda 抽成改用 35% 計算、鍋底 Uber 價以 160 起整體平移。
 - `ai_session_export`:對話存檔匯出工具(fork 自 upstream),含 Kiro adapter 與遮罩,cron 每天增量匯出。
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
-- `store-menu`:巴豆夭火鍋店 A4 點餐單,改 `menu.yaml` 由 HTML 範本輸出 PDF/PNG。近期:待確認版面、叮嚀字級、logo 描成向量。
-- `ansible`:遊戲服務的 Ansible 部署(dev/QA 在 10.81,8080 部署服務),維運版本用 make package 發佈到 10.9。近期:taskscheduling 部署排除 app/google-drive-credentials.json(保留現行檔);打包排除 dev/qa group_vars 並補稽核規則(v1.0.27)。
+- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:升級肉與加量定價、待確認版面與 logo 向量。
+- `ansible`:遊戲服務 Ansible 部署。近期:v1.0.27 排除憑證檔與 dev/qa 變數;backstage、gameapi 的 migration 寫版本順序待修。
+- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:v1.4.30 換網域修正、/Game/Rtp 白名單待維運查 prod 呼叫方。
 
 ## 工作偏好(已確認)
 
