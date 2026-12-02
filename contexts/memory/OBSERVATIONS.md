@@ -155,3 +155,21 @@ Date: 2026-11-30
 🟢 Low: [發現] store-menu 本機缺 libasound2t64(要 sudo,未裝),產 PDF 前要設環境變數,做法在 AGENTS.md。這台沒有 gh,改 GitHub 預設分支要 zawa 在網頁操作。
 🟡 Medium: [專案狀態] food_delivery 的 Google 試算表「價目」表新增 H 欄 foodpanda 實收(加權平均估計)與 I 欄 Uber 實收(Uber 價 × (1 − 33.5%)),鍋底加價從 J1 移到 L1。兩平台實收約相同,鍋底 Uber 多 3~4 元。
 🟡 Medium: [專案狀態] psapi-dotnet RD01-7171 在 zawachiu/rd01-7171 完成:遊戲紀錄 5 支 endpoint 加 fb_type(0 一般、1~3 買特色種類),新增 GET /Feed/BuyFeatureSummary,查詢上限 31 天,v1.4.30 待合 master。f_sn 與買特色無關,舊文件已更正。BuyFeatureLog 有同樣 public 快取漏洞,另開單。
+
+Date: 2026-12-02
+
+🟡 Medium: [專案狀態] hr v1.28.0:工時更正改成每段班一筆。原本每人每天只能存一筆,一天有兩段班時,中間段的早退或晚到無法更正。migration 0050 加班別欄位,並把唯一限制放寬為「每人每天每班別」。舊的整天更正保留,標「整天」。
+🟡 Medium: [決策] hr 工時更正兩段班之間沒打卡時,當作中間照班表,只檢查第一段晚到和最後一段早退或晚退,避免每天誤報。名詞「班段」「跨段打卡」待 zawa 確認。規則寫在 docs/scheduling-attendance-adjust.md。
+🟡 Medium: [經驗] hr 整理各頁開場程式時,順手刪掉帳號頁還在用的一行,頁面從 v1.27.27 起打不開,到 v1.27.33 審查才發現。頁面沒有自動測試,改完只能靠原始碼檢查測試與 zawa 在線上點。AI 判斷是明顯故障,先修再回報。
+🟡 Medium: [專案狀態] hr v1.27.28 到 v1.27.33:後台登入檢查沒過就停止載入(防 MFA 半登入時產薪頁仍載資料)、全站 HTML 跳脫補齊約 50 處並加掃描整個 frontend/ 的測試、修產薪頁全勤核可誤報失敗。班別顏色欄色碼檢查另案。
+🟡 Medium: [決策] psapi-dotnet RD01-7026 補 /Game/Rtp 白名單前,先查呼叫方:玩家瀏覽器不適合 IP 白名單,且 ResponseCache(Location=Any) 會讓 CDN 繞過白名單,加白名單必須同時改 private。dev log 無前端呼叫,待維運查 prod log 後選 Inner 或 Funds。v1.4.23 老闆曾決定不加,要先確認。
+🟡 Medium: [決策] zawa 讓 AI 用 `usermod -aG adm` 讀 dev nginx log,不寫 sudo 包裝腳本(AI 提的理由:只讀、免維護;若寫腳本必須無參數、路徑寫死)。派 aux 統計 log 要避免中間檔留下 access_token,用完刪掉。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.30(BU00QA-5099)修換網域:host_config 缺列就跳過不新增,slot-game 段失敗時還原 use_zone 並寫 [SetDomain] log。HostGameRepository.cs 仍 1809 行超過硬上限,未拆。arcade-pvp 不跟著換另開單,QA 缺列商戶不補資料。
+🔴 High: [偏好] tag 類型改為 lightweight(`git tag v<版號>`,不帶 -a)。zawa 之前偏 annotated,看過 83 個舊 tag 兩種混用後決定,舊 tag 不改。已寫進 USER.md。不確定 tag 類型時用 `git cat-file -t` 查,不要憑 agent 回報。
+🟡 Medium: [經驗] 新遊戲 QA 上架(db_add_game):只補 slot-game 的 game、game_math、host_game 三張表。host_game 比照前一款遊戲、依 host 複製 rate_list 等欄位,SQL 含寫入前檢查、單一交易、驗證、註解掉的還原段。先在臨時庫整份跑過,QA 才執行。
+🟡 Medium: [發現] QA 玩不了 PSS-ON-00181 的原因:資料庫已加,但 QA game server 沒有該款 math-data 檔,server 也沒重載。PM 說 dev 的 v3.5.2 可開,所以要先查 QA 有沒有部署該版。DB 上架完不等於能玩。
+🟡 Medium: [專案狀態] devDB 代理出 00184 上架語法時,Excel 缺特規商戶分頁(#05)。做法是沿用 00183 的 #05 只換遊戲 ID,檔頭註明待同事確認,再用 dev 交易 ROLLBACK 驗證。獨家遊戲名單只有名稱沒有 host_id,先照全商戶做。
+🟡 Medium: [偏好] devDB 新增帳號時,AI 提醒拼法可能有誤,zawa 回「不用糾正」。帳號名一律照 zawa 打的字建,不再糾正拼寫。權限比照指定的既有帳號 1:1 複製並逐行比對,history 與盤點表要補記。
+🟡 Medium: [專案狀態] ansible v1.0.27:taskscheduling 部署排除 app/google-drive-credentials.json(換版前備份、換版後還原)。v1.0.26 誤含 dev/qa 的 group_vars,已改依檔名規則排除並在 verify_package.sh 補檢查。v1.0.26 zawa 決定不刪,留給保留最新 3 版機制清掉。
+🟡 Medium: [經驗] 本地 branch 落後遠端且有重複 commit 時,用 `git rebase origin/main`,不用 `reset --hard`。rebase 遇未 commit 改動會拒絕,重複 commit 會自動略過。先跑 `git cherry -v origin/main` 確認。
+🟡 Medium: [決策] stocktake 先單獨小修盤點寫錯品項 bug(v1.3.6),再做盤點進度模組整理。盤點畫面不顯示停用供應商(v1.3.8)。名詞「來源廠商」定案為「供應商」,畫面、email、文件同步改,卡片上的「來源:A、B」保留(v1.3.9)。
