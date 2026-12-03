@@ -27,12 +27,11 @@
 - [x] **記憶整理**:2026-11-19 的 🟡 USER.md 專案行由 /close-session 與週三 reflector 更新,和 2026-11-23 的 🟡 空欄位已刪除是同一份檔的演進,可合併成一則。
 - [x] **記憶整理**:2026-11-24 的 🟡 zawa 改用 orca 與兩則 🟢 killifish、手動建 git 目錄(Claude Code 未登入、結構怪怪的)屬同一件事。待確認結果後合併成一則 🟡,並更新 psapi-dotnet v1.4.22 那則的工作路徑。
 
-## 2026-12-02 週三回顧
-- [ ] **規則候選** → `rules/USER.md` §工作偏好(已確認):- devDB 新增帳號:帳號名照 zawa 打的字建,不問拼法;權限依指定帳號 1:1 複製並逐行比對,不因權限偏大停下來,只在回報附一句提醒。僅限 dev 庫,prod 不適用。
-  - 影響:之後要 AI 幫 dev 資料庫加帳號,它不會再先反問拼法或擔心權限太大,直接照你給的名字和參考帳號建好,只在回報提醒一句。
-  - 理由:加帳號時 AI 重複先問拼法、或對權限大小停下來,zawa 兩次都回「不用糾正」「這是 dev 庫不用那麼小心」。(依據:2026-11-26(bruce_chen 比照 mis)、2026-12-02(rice_chaing 拼法),存檔 20261126_Add_User_bruce_chen_iplaystar_net.md、20261202_Add_User_rice_chaing_With_Casey_tseng_Reference.md)
-- [ ] **規則候選** → `rules/SOUL.md` §邊界:- 派 subagent 查 DB 或 log 時,prompt 要寫明:不得讀 .env 後印出連線字串或 token、不留含 token 的中間檔、用完刪除。
-  - 影響:AI 派助手去查資料庫或 log 時,會先交代不能把密碼和 token 印出來或留在暫存檔,降低機密出現在對話紀錄的機會。
-  - 理由:兩次都是助手查資料時把機密帶進輸出或暫存,事後才補救。(依據:2026-11-30(RD01-7171 規劃時 aux 印出 dev 連線字串)、2026-12-02(統計 nginx log 要避免中間檔留 access_token))
-- [ ] **問題**:USER.md 裡 line 和 modelRouting 兩個專案還在用嗎?如果在用,一句話的用途是什麼?
-- [ ] **問題**:hr 工時更正的「班段」和「跨段打卡」這兩個名詞,你想沿用還是換說法?
+## 2026-12-02 週三回顧(2026-12-03 zawa 回覆;第 1、3、4 項已處理,第 2 項已套用)
+- [x] **規則候選(改放 repo)** → 原提 `rules/USER.md`,zawa 決定只寫在 devDB:已寫進 `~/proj/devDB/.kiro/skills/add-user.md`「不用停下來問的事」。
+  - 理由:加帳號時 AI 重複先問拼法、或對權限大小停下來,zawa 兩次都回「不用糾正」「這是 dev 庫不用那麼小心」。(依據:20261126_Add_User_bruce_chen_iplaystar_net.md、20261202_Add_User_rice_chaing_With_Casey_tseng_Reference.md)
+- [x] **規則候選** → `rules/SOUL.md` §邊界:派 subagent 查 DB 或 log 時,prompt 要寫明:不得讀 .env 後印出連線字串或 token、不留含 token 的中間檔、用完刪除。
+  - 理由:兩次都是助手查資料時把機密帶進輸出或暫存,事後才補救。(依據:2026-11-30 RD01-7171、2026-12-02 nginx log 統計)
+- [x] **問題**:line、modelRouting 還在用嗎?→ zawa:都沒在用,已從 USER.md 刪除。
+- [x] **問題**:hr「班段」「跨段打卡」名詞 → zawa:屬於 hr repo 的知識,不放 USER.md;由 hr 的名詞表管理(「跨段打卡」已刪)。
+- 11-25 延後的「維運轉貼問題流程」:zawa 先不決定,之後 reflector 再歸納出來時再提。
