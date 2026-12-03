@@ -166,3 +166,21 @@ Date: 2026-12-02
 🟡 Medium: [偏好] devDB 新增帳號時,AI 提醒拼法可能有誤,zawa 回「不用糾正」。帳號名一律照 zawa 打的字建,不再糾正拼寫。權限比照指定的既有帳號 1:1 複製並逐行比對,history 與盤點表要補記。
 🟡 Medium: [專案狀態] ansible v1.0.27:taskscheduling 部署排除 app/google-drive-credentials.json(換版前備份、換版後還原)。v1.0.26 誤含 dev/qa 的 group_vars,已改依檔名規則排除並在 verify_package.sh 補檢查。v1.0.26 zawa 決定不刪,留給保留最新 3 版機制清掉。
 🟡 Medium: [經驗] 本地 branch 落後遠端且有重複 commit 時,用 `git rebase origin/main`,不用 `reset --hard`。rebase 遇未 commit 改動會拒絕,重複 commit 會自動略過。先跑 `git cherry -v origin/main` 確認。
+
+Date: 2026-12-03
+
+🟡 Medium: [決策] psapi-dotnet BU00QA-5099、5100 在 v1.4.26 進測期間修正:從 tag v1.4.26 開 `hotfix/v1.4.26.1`,cherry-pick 修正並在該 branch 打 lightweight tag(v1.4.26.1、v1.4.26.2),不合回 master,master 另在 release note 補條目。tag 會自動部署 dev,dev 因此停在 hotfix 版,zawa 說先不換回。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.26.2(BU00QA-5100):Eventaward、EventScoreAward 交易內 6 個查詢沒帶交易物件,參數齊全時一律回 500。已補上,並在交易開頭鎖玩家列防重複派獎。master 的 v1.4.32 條目尚未發版。待排:派獎表 unique key(動 schema)、積分活動清單筆數上限、EventRepository.cs 約 1150 行拆檔。
+🟡 Medium: [發現] MySqlConnector 2.4.0 在交易內執行的指令若沒帶交易物件會丟例外,除非連線字串設 IgnoreCommandTransaction(repo 與 ansible 都沒設)。測試做假連線,照此規則模擬,沒帶交易物件就丟同樣例外,舊寫法就能被測出來。
+🟡 Medium: [發現] psapi-dotnet 的 Inner 端點被 IP 白名單擋下時回 403,但 GameAPI 自己的 log 查不到紀錄,排查要看 nginx。白名單值在 dev backstage 庫 `global_ip_whitelist`(section=IPFilter、key=Inner_AllowedSingleIPs),逗號分隔,約 30 秒生效。加 IP 前要先用 nginx log 確認實際來源 IP,新人回報的 IP 可能不是實際來源。
+🟢 Low: [決策] psapi-dotnet 列管 endpoint(DEPRECATED-ENDPOINT-USAGE)10 月的 13 筆命中,AI 推定是 AI agent 的 dev 驗證(UA 為 curl),但 zawa 對來源 IP 沒印象。補記 AGENTS.md 與查白名單殘留兩件事,zawa 說與 hotfix 無關,先擱置。
+🟡 Medium: [決策] hr 休息日規則經兩次調整。v1.28.2 先改為「以排班為上限」,v1.30.1 再改為正職休息日有打卡的班段就照排班全長計,遲到早退不減時數,遲到扣款照舊。整天沒打卡算 0,排班外的加班核准時段照實際打卡。休息日缺勤不算曠職、不扣底薪、不破全勤。
+🟡 Medium: [決策] hr v1.30.0 所得稅:2026 年起依財政部 115 年度扣繳稅額表扣(員工都有填免稅額申報表),依扶養人數查表。每月加班費與休息日加給 46 小時內免稅,獎金欄分開算稅。舊的整筆 5% 規則不用於 2026 年。薪資單會寫明所得稅計算依據。
+🟡 Medium: [經驗] hr 11 月薪資在 11-03 就按了確認,把月初的錯誤數字鎖死(曠職把未到的班算進去)。zawa 決定改回草稿重算(尚未轉帳)。v1.29.0 起已確認月份不能再按重新計算。待辦:曠職只算到今天、月底前鎖定要提醒,zawa 先不做。
+🟡 Medium: [經驗] 稅率與起扣點這類法規參數,AI 先憑印象給的數字有誤,zawa 要求上網查後才修正。法規數字要先查官方來源再上線,來源寫進 tmp/ 或 docs/。
+🟡 Medium: [偏好] hr 後台編輯打卡只改時間,不保留原時間,是 zawa 的明確決定,已寫進 docs/operations.md。AI 不要再提議保留原時間。要修正晚打卡,直接改時間並在操作紀錄寫明原因。
+🟡 Medium: [偏好] zawa 不想為既有概念另造名詞。hr 的「跨段打卡」其實就是漏打卡,他問「為什麼要定義」,已從名詞表刪除。新增名詞前先確認不是 zawa 平常用語的同義詞。
+🟡 Medium: [決策] hr 打卡機(Edge Function punch v1.15.4)加防重複:同一人 2 分鐘內同方向第二次打卡不另存,員工端仍顯示成功。已清 23 筆既有重複,清前把每筆寫進操作紀錄。已確認月份的薪資不重算。
+🟡 Medium: [專案狀態] hr v1.30.2:打卡轉工時收進 frontend/lib/punch-hours/(pairPunches、computeMonthHours)。配對規則是同一台灣日內連續上班卡取最早、下班卡取最晚,跨日視為漏卡進複核。Edge Function 用 `npm run sync:edge` 同步前端原始檔,測試擋不同步。待做:排班函式改用共用台灣時間、punch-dedupe.js 納入同步。
+🟡 Medium: [發現] hr 產薪頁的獎金、加班費、請假扣款欄只存在瀏覽器,產生薪資單時重讀員工資料並一律帶 0,所以員工 email 的加密 PDF 少了獎金。計畫新增 payroll_variables 表與備註欄,動資料庫,版號第 2 碼進位。zawa 要求補在 11 月,該 session 到此為止,結果未見。
+🟢 Low: [發現] hr 時薪員工計薪看班表班段、扣休息、套工時更正,不直接用打卡時間。打卡比計薪多的時間是提早到或晚走,沒有工時更正就不算薪。zawa 驗證 PT 時數時用這套邏輯重算。
