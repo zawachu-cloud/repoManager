@@ -184,3 +184,21 @@ Date: 2026-12-03
 🟡 Medium: [專案狀態] hr v1.30.2:打卡轉工時收進 frontend/lib/punch-hours/(pairPunches、computeMonthHours)。配對規則是同一台灣日內連續上班卡取最早、下班卡取最晚,跨日視為漏卡進複核。Edge Function 用 `npm run sync:edge` 同步前端原始檔,測試擋不同步。待做:排班函式改用共用台灣時間、punch-dedupe.js 納入同步。
 🟡 Medium: [發現] hr 產薪頁的獎金、加班費、請假扣款欄只存在瀏覽器,產生薪資單時重讀員工資料並一律帶 0,所以員工 email 的加密 PDF 少了獎金。計畫新增 payroll_variables 表與備註欄,動資料庫,版號第 2 碼進位。zawa 要求補在 11 月,該 session 到此為止,結果未見。
 🟢 Low: [發現] hr 時薪員工計薪看班表班段、扣休息、套工時更正,不直接用打卡時間。打卡比計薪多的時間是提早到或晚走,沒有工時更正就不算薪。zawa 驗證 PT 時數時用這套邏輯重算。
+
+Date: 2026-12-04
+
+🟡 Medium: [決策] psapi-dotnet v1.4.33:/Game/Rtp 的 prod log 分析顯示唯一穩定呼叫方是自家 server,zawa 指定改用 Inner 白名單,不用 Funds 或新開 Rtp 類別,ResponseCache 改 private。prod 部署前維運要先加 IP 進 Inner,並確認 ProxyTrust 涵蓋 LB 子網,順序反了會全部 403。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.34(未發版):NLog:Enabled 沒開,所以 ILogger 的 log 只進 docker logs。先把 3 個 filter 改用 NLog.LogManager.GetLogger 寫檔,並寫進 code-style 規範。全面修法要改 repo 與 ansible 兩份 NLog.config 並保留 Console,另案待確認。
+🟡 Medium: [決策] psapi-dotnet RD01-7262:/Host/SignIn、ChangePassword 沒白名單也不驗 JWT。AI 建議先掛 Inner 白名單,zawa 偏向先請維運用 zgrep 查約 7 週 log 再決定,程式暫不動。維運請求寫在 tmp/ops-request-RD01-7262.md。查 log 時不要用 grep -v 排除含單引號或 select 的行,會誤濾。
+🟡 Medium: [約束] 維運交來的 log 壓縮檔曾兩次夾帶 SSH 私鑰(.pem)與 ssh_config。AI 不讀內容,解壓時排除,並提醒 zawa。zawa 說私鑰他自己處理,AI 不再追問。給維運的指引要寫明只附 log 與彙總,不附金鑰。
+🟡 Medium: [發現] 掃描時 aux 又把明文密碼印進輸出:ansible 的 inventories/environment.ini 與 psapi-dotnet 的測試設定檔 appsettings.test.json 都有明文密碼進版控。後者已開單待確認,前者建議開單。是否換密碼由 zawa 決定。
+🟡 Medium: [經驗] psapi-dotnet 在 hotfix branch 打 tag 後,master 的 RELEASE_NOTES 與 docs/tag_report 也要補同版條目。zawa 發現 v1.4.26.2 只寫在 hotfix 上,才補進 master。master 的 v1.4.32 隨後已打 tag,dev 從 hotfix 版回到 master 最新。
+🟡 Medium: [專案狀態] hr v1.31.0:產薪頁的加班費、獎金、請假扣款改存新表 payroll_variables,欄位失焦才存並重算草稿,已鎖定月份唯讀,新增「重寄給此人」。已鎖定月份的更正由 AI 直接在 prod 做:先交易試跑並 ROLLBACK,UPDATE 帶舊值條件,寫操作紀錄,寄信由 zawa 自己按。
+🟡 Medium: [專案狀態] hr v1.31.1 到 v1.31.2:zawa 都是寄出後才匯款,所以移除「標記已匯款」,流程變成 產生、確認鎖定、一鍵寄出,paid 欄位保留並標 DEPRECATED。審查發現舊條件順便限制了店別,拿掉後改由前端傳 store_id。另有 isLocked 共用函式與多餘 div 修正。
+🟡 Medium: [決策] hr v1.31.3:2027 國定假日已對人事總處 116 年日曆核對,資料正確。holidays.js 規則改成舊年度不刪,否則舊年度補假會被當國定假日多算調移假,銀行營業日推算也會漏跳。2028 年等官方公告(約 2027 年中)再加。
+🟡 Medium: [決策] hr LINE Pay 對帳:結算單與發票依撥款日歸月,不是交易日。手續費發票用未稅同日合計取整再加稅,系統用含稅費率逐筆取整,每月差幾元,zawa 沒要求補記。zawa 要 AI 直接改 prod 收支帳,雖然 daily-expenses 原寫老闆自己記。
+🟡 Medium: [決策] hr 新增 /ledger skill(.kiro/skills/ledger)代記日常收支,用 code agent(sonnet),不用 opus。流程:讀輸入、查重複、算 LINE Pay 入帳日與手續費、列明細表等 yes、單一交易寫入、讀回核對。預設為現金支出、發票待收、不選類別。
+🟡 Medium: [專案狀態] stocktake v1.4.0 到 v1.4.2:品項供應商改單選(migration 0007 限一品一供應商,仍存關聯表,因店員可寫 items 全部欄位)、移除品項分類(欄位保留停用)、目錄顯示最新盤點量。待收尾:ui.js 的 field() 殘留程式與「廠商」註解。
+🟡 Medium: [專案狀態] stocktake 進行中:品項新增最小叫貨單位 items.order_unit(只存文字、可留空、輸入框附常用選項),migration 0008、v1.5.0,要重新部署採購信 Edge Function。zawa 的回覆與上線結果未見。盤點用量統計等累積 2 到 3 週資料再做。
+🔴 High: [偏好] zawa 核准規則候選時,只屬單一 repo 的知識寫進該 repo(AGENTS.md、skill、名詞表),不進全域 USER.md。已核准派助手查 DB 或 log 的防機密外洩規則進 SOUL.md,line 與 modelRouting 兩行已從 USER.md 移除。
+🟢 Low: [發現] ansible 重佈設定檔時內容沒變就不更新 mtime,所以不能用檔案時間判斷 dev 的 appsettings 是否過期。AI 曾因此誤判,比對 md5 才確認同步。
