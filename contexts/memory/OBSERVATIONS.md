@@ -202,3 +202,20 @@ Date: 2026-12-04
 🟡 Medium: [專案狀態] stocktake 進行中:品項新增最小叫貨單位 items.order_unit(只存文字、可留空、輸入框附常用選項),migration 0008、v1.5.0,要重新部署採購信 Edge Function。zawa 的回覆與上線結果未見。盤點用量統計等累積 2 到 3 週資料再做。
 🔴 High: [偏好] zawa 核准規則候選時,只屬單一 repo 的知識寫進該 repo(AGENTS.md、skill、名詞表),不進全域 USER.md。已核准派助手查 DB 或 log 的防機密外洩規則進 SOUL.md,line 與 modelRouting 兩行已從 USER.md 移除。
 🟢 Low: [發現] ansible 重佈設定檔時內容沒變就不更新 mtime,所以不能用檔案時間判斷 dev 的 appsettings 是否過期。AI 曾因此誤判,比對 md5 才確認同步。
+
+Date: 2026-12-07
+
+🟡 Medium: [專案狀態] hr v1.32.0:新增「負責人代墊」勾選框與收支總匯「代墊撥還」卡。勾選後自動設銀行付款、入帳日為次月 5 號、歸屬月為購買月。`/ledger` 也支援「代墊 品項 金額」。DB 新增欄位,舊代墊帳已補標記。
+🟡 Medium: [偏好] hr:zawa 每月要重複確認「撥多少給負責人」時,AI 建議做成系統勾選框與撥還卡,不靠說明欄寫「代墊」的約定,zawa 同意。重複的人工對帳,優先做成系統欄位,不用文字約定。
+🟡 Medium: [發現] hr 店內現金推估現值轉負,原因是兩筆房租代墊的付款管道誤記為現金。12/03 改日期時管道沒跟著改,12/05 日期一到就從現金扣掉。這是資料誤記,不是程式錯。推估值突然變動時,先查「入帳日剛到」的筆,再比對盤點。
+🟡 Medium: [決策] hr 代墊規則由 zawa 明訂:代墊一律走銀行,帳歸購買當月,下月 5 號才從銀行轉給負責人,遇週末也不順延。記帳時 spend_date 填轉出日,period_ym 填歸屬月。
+🟢 Low: [發現] hr 用 `/ledger` 直接寫 DB 的帳,系統修改紀錄不會留痕跡,網頁記帳會留。AI 已提議開單,zawa 尚未決定。每月 5 號發的員工薪資,period_ym 記上個月。
+🟡 Medium: [決策] hr v1.32.1:付款管道新增 foodpanda、Uber Eats,入帳算進銀行推估。每期撥款記 3 筆:收入(扣促銷折扣後的交易金額小計)、佣金、拒單費。佣金與拒單費綁定收入筆,入帳日為撥款日,歸屬月為結算月。商家促銷折扣沒進帳,不另記。
+🟡 Medium: [專案狀態] hr 新增 `/delivery-payout` skill,流程為給對帳檔、三道金額核對、列明細、等 yes、寫入。目前只有 foodpanda 後半月已入帳,Uber Eats 等第一份對帳檔再補。前半月撥款日 zawa 說實際做時再記。名詞表已定案「外送平台撥款」「結帳週期」。
+🟡 Medium: [專案狀態] income_ana:zawa 說明不會再用它,外送平台改在 hr 記帳。USER.md 該行的方向描述(用 hr ledger 重算 10 月損益)要更新或移除。
+🟡 Medium: [發現] foodpanda 11/16–11/30 對帳單:佣金率 28%,佣金基礎比交易金額小計少 136 元,對帳單沒寫原因。4 筆自取單也被抽佣金。food_delivery 目前用 35% 計算,與對帳單差異尚未核對。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.34(RD01-7262)已發版並驗 dev:/Host/SignIn、/Host/ChangePassword 掛 Inner 白名單,外部回 403,並寫 DEPRECATED-ENDPOINT-USAGE log。依據是 prod 32 台約 7 週 nginx log 共 10.6 萬筆,全是試探,依回應大小判斷無成功呼叫。Jira 已回覆。
+🟡 Medium: [偏好] psapi-dotnet:判斷列管 endpoint 有沒有人用,只看 prod log。dev 的命中不記錄,也不拿來決定保留或刪除,以免與 prod 不一致。已寫進 AGENTS.md。
+🟢 Low: [發現] psapi-dotnet HostController.cs 達 323 行,超過軟上限。LogDeprecatedUsage 在 3 個 Controller 各有一份相同副本,可抽共用。審查建議項目,這次沒做。
+🟢 Low: [經驗] 只看回應 200 不能判斷攻擊是否成功。分析 nginx log 時,拿回應大小對照程式成功路徑的最小輸出,再下結論。前提是確認 log_format 的欄位位置,維運沒給時要註明是推定。
+🟡 Medium: [發現] 這台 WSL 的 Windows C 槽滿了(只剩不到 1G),WSL 的 vhdx 在 C 槽,D 槽有大量空間。只刪 WSL 內檔案不會縮小 vhdx,根本解法是 `wsl --manage <發行版> --move D:\wsl`。AI 的 rm 被權限規則擋下後沒有繞過,改給 zawa 指令自己執行。
