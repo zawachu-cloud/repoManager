@@ -219,3 +219,18 @@ Date: 2026-12-07
 🟢 Low: [發現] psapi-dotnet HostController.cs 達 323 行,超過軟上限。LogDeprecatedUsage 在 3 個 Controller 各有一份相同副本,可抽共用。審查建議項目,這次沒做。
 🟢 Low: [經驗] 只看回應 200 不能判斷攻擊是否成功。分析 nginx log 時,拿回應大小對照程式成功路徑的最小輸出,再下結論。前提是確認 log_format 的欄位位置,維運沒給時要註明是推定。
 🟡 Medium: [發現] 這台 WSL 的 Windows C 槽滿了(只剩不到 1G),WSL 的 vhdx 在 C 槽,D 槽有大量空間。只刪 WSL 內檔案不會縮小 vhdx,根本解法是 `wsl --manage <發行版> --move D:\wsl`。AI 的 rm 被權限規則擋下後沒有繞過,改給 zawa 指令自己執行。
+
+Date: 2026-12-08
+
+🟡 Medium: [發現] hr 收支總匯的「上個月現金流總匯」按歸屬月份加總,不是正式損益表。設備這類一次性支出整筆算當月,平台費與代墊也算進支出。看損益時要先拆成食材、人事、固定、平台費、一次性五塊。
+🟡 Medium: [專案狀態] hr 2026-11 損益分析:食材約占收入 36.5%,屬正常。人事約 45%、房租約 28%,固定成本撐不起營收,扣一次性支出後經常性仍虧,估計營收要約 42 萬才打平。報告在該 workspace 的 tmp/analysis-2026-11.md,第 4、6 節已過時。
+🟡 Medium: [偏好] hr:11 月電費、電信、勞保、補充保費這類小額跨月帳單,zawa 決定都歸繳費當月,不追帳單月份去改歸屬月。AI 之後不必為這類小額差異逐筆核對歸屬月。
+🟡 Medium: [發現] hr 2026-11 的 foodpanda 前半月與 Uber Eats 在 prod 都沒有紀錄。zawa 說那時沒做外送,所以 11 月外送收入只有後半月那一期。補 10 月以前的外送帳前,先問 zawa 當時有沒有做。
+🟡 Medium: [偏好] hr 名詞表:zawa 認為「入帳日」「銷售日」是一般欄位名,太泛用,不適合當名詞表詞條,AI 已刪除。名詞表開頭規則補一句「欄位名的一般日期不收」。「歸屬月份」「手動變動」「外送平台撥款」「結帳週期」經 zawa 確認後定案。
+🟡 Medium: [決策] hr 店內現金盤點的日期規則:營業結束後點的填當天,隔天早上點的填前一天,否則當天收支不會算進推估。12/06 補了一筆盤點,之後推估與實點對不上就從這天往後查。
+🟡 Medium: [決策] hr `/ledger` 記帳慣例:「勞工退休金」依 zawa 指定歸薪資類,管道現金,發票 pending。蝦皮購買的代墊,payee 填「蝦」、類別耗材雜支、note「蝦_品名 代墊」。庫內已有同金額同日的既有筆時,先問是不是同一筆,是就只改該欄位,不新增。
+🟢 Low: [發現] hr 用 `/ledger` 直接寫庫不留修改紀錄的問題,已開單 docs/issues/261207ledger-skill-audit-log.md(branch issue/ledger-skill-audit-log),狀態待確認,這次沒改程式。
+🟢 Low: [專案狀態] hr 已開單 docs/issues/261207docs-dedupe-phone-pin.md:「PDF 密碼是手機末 4 碼」與打卡碼說明重複寫在多份文件,要收成一處,其餘指向它。同單記錄 requirements.md 有一處指錯章節。
+🟢 Low: [發現] psapi-dotnet 分析維運交的 nginx log 時,維運的遮罩清單漏了 password[]、host_user、account 這類參數名,約有 37 筆帳密類參數沒遮。攻擊者還送過 prefix[$ne] 這種查詢注入寫法。給維運的指引下次補齊遮罩參數名。
+🟢 Low: [專案狀態] store-menu:「鯛魚」改「台灣鯛」,價格不變。原有測試禁止出現「台灣」二字(防舊品項「台灣豬肉片」回來),已縮成「台灣豬」。worktree 沒有自己的 .venv,build 借用 ~/orca/projects/store-menu/.venv。
+🟢 Low: [流水] zawa 請 AI 修飾尾牙資深卓越獎的提名稿。AI 從 hr 專案的 work_report 工作日誌補具體事蹟,日誌只涵蓋 9 到 10 月,所以建議 zawa 補上年度代表作與非工作事蹟,量化數字因 KPI 口徑還在試行而不放。
