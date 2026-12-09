@@ -21,19 +21,20 @@
 
 位於 `~/orca/projects/` 或 `~/proj/my/`。每個專案一行用途,細節放該 repo 的 AGENTS.md。只寫用途與方向,不寫憑證與資料內容(姓名、薪資數字等)。
 
-- `hr`:人事薪資、排班打卡、收支記帳。近期:假 Supabase 遷移(剩薪資表、收支、刪 mock)、工時更正每段班一筆(v1.28.0)。
+- `hr`:人事薪資、排班打卡、收支記帳。近期:產薪頁變動欄存表(v1.31.0)、移除標記已匯款、代墊與外送平台撥款記帳(v1.32.1)。
 - `hr_db`:hr 的資料庫實驗場。查詢、驗證計薪假設、起草 migration 草案;select 預設 prod,其餘寫入預設 dev。
-- `income_ana`:火鍋店營收與人力成本分析。方向:用 hr ledger 實數重算 10 月損益、補齊完整 11 月營業額。
-- `stocktake`:店員手機盤點庫存與採購建議信。近期:「來源廠商」改「供應商」、停用供應商不顯示(v1.3.9);品項形狀統一待加欄位再做。
+- `income_ana`:火鍋店營收與人力成本分析。已停用:zawa 不再使用,外送平台與損益分析改在 hr 記帳。
+- `stocktake`:店員手機盤點庫存與採購建議信。近期:品項供應商單選、移除分類、目錄顯示最新盤點量(v1.4.2)、最小叫貨單位(v1.5.0)。
 - `innerDoc`:公司人事表單(試用期、離職、資遣、招募)的 Markdown 原始檔與 PDF 轉出,改 md 再轉檔。
-- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:/pipeline v2(TDD 加審查)、名詞表、improve-codebase-architecture。
+- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:/pipeline v2、名詞表、每日觀察與每週回顧的規則候選核准流程。
 - `food_delivery`:火鍋店外送平台定價(foodpanda vs Uber Eats 實收比較),用 Sheets API 把 Uber 建議價同步到 Google 試算表。近期:foodpanda 抽成改用 35% 計算、鍋底 Uber 價以 160 起整體平移。
 - `ai_session_export`:對話存檔匯出工具(fork 自 upstream),含 Kiro adapter 與遮罩,cron 每天增量匯出。
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
-- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:升級肉與加量定價、待確認版面與 logo 向量。
+- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:升級肉與加量定價、鯛魚改台灣鯛;待確認版面與 logo 向量。
 - `ansible`:遊戲服務 Ansible 部署。近期:v1.0.27 排除憑證檔與 dev/qa 變數;backstage、gameapi 的 migration 寫版本順序待修。
-- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:v1.4.30 換網域修正、/Game/Rtp 白名單待維運查 prod 呼叫方。
+- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:/Game/Rtp 與 /Host/SignIn 掛 Inner 白名單(v1.4.33、v1.4.34)、NLog 全面修待確認。
+- `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。
 
 ## 工作偏好(已確認)
 
