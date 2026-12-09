@@ -234,3 +234,16 @@ Date: 2026-12-08
 🟢 Low: [發現] psapi-dotnet 分析維運交的 nginx log 時,維運的遮罩清單漏了 password[]、host_user、account 這類參數名,約有 37 筆帳密類參數沒遮。攻擊者還送過 prefix[$ne] 這種查詢注入寫法。給維運的指引下次補齊遮罩參數名。
 🟢 Low: [專案狀態] store-menu:「鯛魚」改「台灣鯛」,價格不變。原有測試禁止出現「台灣」二字(防舊品項「台灣豬肉片」回來),已縮成「台灣豬」。worktree 沒有自己的 .venv,build 借用 ~/orca/projects/store-menu/.venv。
 🟢 Low: [流水] zawa 請 AI 修飾尾牙資深卓越獎的提名稿。AI 從 hr 專案的 work_report 工作日誌補具體事蹟,日誌只涵蓋 9 到 10 月,所以建議 zawa 補上年度代表作與非工作事蹟,量化數字因 KPI 口徑還在試行而不放。
+
+Date: 2026-12-09
+
+🟡 Medium: [專案狀態] debDB(orca workspace RD01-7278)是 dev/qa 資料庫工作專用的新 repo。連線入口是 scripts/db.sh,憑證從 ~/.config 讀,密碼走環境變數,repo 內只放 .env.example。已 commit,在 branch 上,尚未合進預設 branch,也沒 push。
+🟡 Medium: [決策] debDB 的 db.sh 預設只放行 SELECT、SHOW、DESC、EXPLAIN,多語句、非唯讀語句、不帶 -e 的 stdin 一律拒絕,要寫入必須加 --write 且先經 zawa 確認。zawa 同意查詢預設走這層保護。dev/qa 不連 stage 與 prod。
+🟡 Medium: [約束] debDB 的 dev/qa 唯讀帳號目前被鎖,查詢實際用有 DDL 權限的帳號,只靠腳本與規則約束,直接用 mysql 連線不受限。真正的唯讀保護要維運解鎖或另開 SELECT 帳號,zawa 尚未決定。
+🔴 High: [約束] AI 說要遮蔽機密、只列 key 名稱,但遮蔽指令沒生效,dev/qa 資料庫密碼仍印進 session 輸出。找連線設定時,不要靠事後遮蔽,改用只輸出 key 名稱的指令(例如只取 `cut -d= -f1`)。外露過的密碼要提醒 zawa 考慮更換。
+🟡 Medium: [發現] RD01-7278:prod SG4-G3 缺 calc_acc_member_game_hourly_query_by_min,Event Scheduler 每 30 分鐘報錯。dev 與 qa 都有這支 SP,由 event_acc_member_combined 在分鐘 25、55 呼叫,是在用的。zawa 在 dev 沒查到,可能是查錯庫或清單沒刷新。
+🟡 Medium: [決策] RD01-7278 的 AI 判斷:SP 要保留,請維運在 SG4-G3 補建(用 prod 版 ref.txt),不要註解整個排程。MySQL event 遇錯會中止,註解掉會連每 5 分鐘的分鐘報表一起停,且 SP 之後的小時、日報表可能一直沒算。已提 4 項決定給 zawa,尚未回覆。
+🟡 Medium: [發現] prod 與 dev/qa 的小時彙總 SP 差異:prod 用 cursor 逐 host 與 REPLACE INTO,dev/qa 用單句 INSERT ON DUPLICATE KEY UPDATE。host_level 一個取 minutely 的值,一個寫死 0,是唯一可能讓結果不同的地方。補建前要確認 minutely 的 host_level 是否全為 0。
+🟢 Low: [發現] 維運提供的 prod SP 的 DEFINER 帳號在 dev 與 qa 各不相同(mis、sa),補建到新區前要先確認該區有對應帳號,否則 SP 建得起來但執行會失敗。
+🟡 Medium: [約束] orchestrator 沒有 shell,要查 Jira 與 DB 必須派 aux。aux 的 rm 被權限規則擋下,暫存檔(tmp/ 下的 Jira 原始資料與名單,以及 /tmp 下轉檔腳本)沒刪成,只能請 zawa 手動刪。派 aux 前要規劃暫存檔放 tmp/,結束時能逐檔刪。
+🟢 Low: [經驗] 含 DROP TABLE 字樣的測試語句會被 shell deny 規則整個擋下,連同同一指令裡的 chmod 也沒執行。驗證腳本是否拒絕寫入時,改用不含 DROP 的語句(例如 DELETE),並重跑被連帶擋掉的步驟。
