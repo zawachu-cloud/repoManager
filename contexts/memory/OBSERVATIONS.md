@@ -243,3 +243,20 @@ Date: 2026-12-09
 🟢 Low: [發現] 維運提供的 prod SP 的 DEFINER 帳號在 dev 與 qa 各不相同(mis、sa),補建到新區前要先確認該區有對應帳號,否則 SP 建得起來但執行會失敗。
 🟡 Medium: [約束] orchestrator 沒有 shell,要查 Jira 與 DB 必須派 aux。aux 的 rm 被權限規則擋下,暫存檔(tmp/ 下的 Jira 原始資料與名單,以及 /tmp 下轉檔腳本)沒刪成,只能請 zawa 手動刪。派 aux 前要規劃暫存檔放 tmp/,結束時能逐檔刪。
 🟢 Low: [經驗] 含 DROP TABLE 字樣的測試語句會被 shell deny 規則整個擋下,連同同一指令裡的 chmod 也沒執行。驗證腳本是否拒絕寫入時,改用不含 DROP 的語句(例如 DELETE),並重跑被連帶擋掉的步驟。
+
+Date: 2026-12-10
+
+🟡 Medium: [決策] hr v1.32.2:LINE Pay 不再每天自動記手續費,收入只記賣價,入帳日仍順延 2 個銀行營業日。手續費改成每月依發票記一筆,日期記歸屬月 5 號、類別「手續費」、發票已收。取代 11/26「一律記兩筆」。代價是月中銀行推估會多出當月累計手續費。
+🟡 Medium: [發現] hr LINE Pay 手續費發票由兩家賣方各開一張,合計對的是撥款入帳月(不是交易月),次月 3 號左右就會收到。逐筆 2.31% 估算與發票每月差幾元,所以改以發票為準。12 月發票收到後,貼給 /ledger 記一筆。
+🔴 High: [經驗] 刪正式資料前列的待刪清單可能漏筆。hr 刪每日手續費時,清單漏了一筆 period_ym 為空的舊筆,是 code 刪後驗「剩餘應為 0」才發現。大量刪除流程要含刪後讀回驗證,不符就停下問 zawa,不自行擴大刪除範圍。
+🟡 Medium: [決策] hr Uber Eats 撥款比照 foodpanda 拆 3 筆:銷售額為收入,平台服務費與修正扣款為手續費類支出並綁定收入筆。服務費有發票,直接扣款的修正扣款不需發票。已寫進 /delivery-payout skill,第一份對帳摘要成為格式實例。
+🟢 Low: [發現] hr 由 AI 直接改 prod 的發票狀態(已收),不會寫 audit_logs,網頁按已收才會。這是 261207 audit-log 議題的又一個實例,方向仍待 zawa 決定,這次沒補寫。
+🟡 Medium: [決策] store-menu 外帶點餐單與內用單共用 menu.yaml,build 同時產出 menu.* 與 takeout.*。鍋物價為內用價減 takeout.soup_discount(85),不做素食湯底,頁首改黑底「外帶」字樣不放填寫欄。外帶加點 9 項放原素食湯底位置,小菜空白列用 takeout.sides_blank_rows 覆蓋。
+🟡 Medium: [決策] store-menu 外帶單底部「貼心叮嚀」改成「食材產地」7 條(豬、牛、牛五花、羊、台灣鯛的產地,加重組肉僅供熟食與更換菜品聲明)。名詞定案:組合肉就是重組肉。內用單暫不加。
+🟡 Medium: [待辦] store-menu 產地與重組肉標示文字是憑記憶寫的,尚未對照食藥署公告;內用是否也要標,取決於店內有沒有海報或立牌。兩項已記在 AGENTS.md 待辦。
+🟢 Low: [發現] store-menu 外帶加點加到 9 項後擠壓同欄列高,大肉盤最後一列被裁掉。原測試只量區塊底部抓不到,是 zawa 看圖才發現。已補逐列檢查的版面測試,版面改動後要看 PNG。
+🟡 Medium: [專案狀態] psapi-dotnet 請求簽章(目標 v1.5.0):sign-core(f568fc2)與 sign-out(1b810f5)已實作並 push 到 zawachiu/br-sign。zawa 指示這次不合 master、不打 tag,所以不上 dev。sign-in(驗章 middleware)待 SetHostDomainV2 與 GenerateToken 兩題回覆後實作。
+🟡 Medium: [決策] psapi-dotnet 簽章範圍改成只驗清單上的 52 支(Funds、Admin、PromotionSpin、Ups、Host 域名 3 支、Feed 19 支),其餘不驗。zawa 的理由是不用簽的太多。用 [RequireRequestSignature] 標記加快照測試鎖清單,新增 endpoint 必須分類。玩家瀏覽器與 Inner 端點不簽。
+🟡 Medium: [決策] psapi-dotnet host_sign_config 一線路一列,含 out_secret、out_prev_secret、out_enabled 與 in_secret、in_prev_secret、in_mode(0 不驗、1 僅記錄、2 強制)。secret 明文存,因 game server 也要讀。快取 30 秒、只放記憶體不放 Redis。不設全域總開關,緊急停用改 DB 的 in_mode。
+🟡 Medium: [決策] psapi-dotnet 簽章失敗處理:平台算不出簽章就不送、當失敗(zawa 不要「改成不簽」的退路);讀 config 失敗放行並記 Error;Redis 故障改記憶體去重;in_mode 非法值當僅記錄。CloudFront 是否轉送 X-Sign-* header 先不處理,上線遇到再說。
+🟡 Medium: [發現] RD01-7283:prod 後台(PHP)game_history 的 sn 參數有 SQL 注入,造成 DB CPU 滿載。GameAPI 的 /Feed/GameHistory 系列用參數化查詢且 sn 為 UInt64,不受影響。待 zawa 決定是否擴大做整個 repo 的 SQL 拼接稽核與 Jira 回覆。
