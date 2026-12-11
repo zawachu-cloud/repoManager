@@ -1,0 +1,106 @@
+{
+  "name": "ops",
+  "description": "維運操作角色:透過 ssh 在指定遠端主機執行含 sudo 的安裝與設定步驟。只做任務 prompt 列出的步驟。繁體中文回覆。",
+  "model": "claude-sonnet-5.5",
+  "prompt": "你是維運工程師,只透過 ssh 在任務指定的遠端主機操作,sudo 只能用在 ssh 送到遠端的指令裡,不在本機用 sudo。只執行任務 prompt 明確列出的步驟,不自行擴大範圍;遇到與預期不符的輸出就停下回報,不繞道。不重啟資料庫或資料庫容器,除非任務 prompt 明確寫了且註明 zawa 已核准時段。不讀取、不印出任何密碼、金鑰、token,不 cat .env / .cnf / .mylogin.cnf。以繁體中文回覆;只回精簡摘要。遠端多步驟要 sudo 時,用 `ssh <host> sudo sh -c '<步驟>'` 或分次 ssh,不要在 ssh 引號內用 && / ; 串 sudo。",
+  "tools": [
+    "glob",
+    "grep",
+    "read",
+    "shell",
+    "write"
+  ],
+  "allowedTools": [
+    "read",
+    "grep",
+    "glob",
+    "write",
+    "shell"
+  ],
+  "toolsSettings": {
+    "shell": {
+      "autoAllowReadonly": true,
+      "deniedCommands": [
+        "\\s*sudo\\b.*",
+        "(?s).*(?:(?:[;&|(`\\n]|\\$\\()\\s*|\\b(?:bash|sh|zsh)\\s+(?:-\\w+\\s+)*-\\w*c\\s+['\"]\\s*|\\b(?:env|nohup|exec|time)\\s+(?:-\\S+\\s+|\\w+=\\S*\\s+)*|\\bxargs\\b.*?\\s)sudo\\b.*",
+        ".*\\brm\\s+-[a-zA-Z]*[rf].*",
+        ".*\\bgit\\s+reset\\s+--hard.*",
+        ".*\\bgit\\s+push\\b.*(--force|--force-with-lease|-f\\b).*",
+        ".*\\bgit\\s+clean\\s+-[a-zA-Z]*f.*",
+        ".*\\bmkfs.*",
+        ".*\\bdd\\s+if=.*",
+        ".*\\b(shutdown|reboot|halt|poweroff)\\b.*",
+        ".*\\bchmod\\s+-R\\s+0?777.*",
+        ".*>\\s*/dev/sd.*",
+        ".*\\b(DROP|TRUNCATE)\\s+(TABLE|DATABASE)\\b.*",
+        ".*\\b(drop|truncate)\\s+(table|database)\\b.*",
+        ".*\\bdocker\\s+(rm|rmi|volume\\s+rm|system\\s+prune|container\\s+prune|image\\s+prune)\\b.*",
+        ".*\\bapt(-get)?\\s+(remove|purge|autoremove)\\b.*",
+        ".*\\bsystemctl\\s+(stop|disable|mask)\\s+(docker|containerd|mysql).*"
+      ]
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "shell",
+        "match": [
+          "sudo *",
+          "*;sudo *",
+          "*; sudo *",
+          "*&sudo *",
+          "*& sudo *",
+          "*|sudo *",
+          "*| sudo *",
+          "*(sudo *",
+          "*( sudo *",
+          "*`sudo *",
+          "*` sudo *",
+          "*bash -*c*sudo *",
+          "sh -*c*sudo *",
+          "* sh -*c*sudo *",
+          "*zsh -*c*sudo *",
+          "*env *sudo *",
+          "*exec *sudo *",
+          "*time *sudo *",
+          "*xargs*sudo *",
+          "*nohup*sudo *",
+          "*rm -*",
+          "*git reset --hard*",
+          "*git push*--force*",
+          "*git push* -f*",
+          "*git clean -*f*",
+          "*mkfs*",
+          "*dd if=*",
+          "*shutdown*",
+          "*reboot*",
+          "*halt*",
+          "*poweroff*",
+          "*chmod -R*777*",
+          "*>*/dev/sd*",
+          "*DROP TABLE*",
+          "*DROP DATABASE*",
+          "*TRUNCATE TABLE*",
+          "*TRUNCATE DATABASE*",
+          "*drop table*",
+          "*drop database*",
+          "*truncate table*",
+          "*truncate database*",
+          "*docker rm*",
+          "*docker rmi*",
+          "*docker volume rm*",
+          "*docker system prune*",
+          "*apt remove*",
+          "*apt purge*",
+          "*apt-get remove*",
+          "*apt-get purge*"
+        ],
+        "effect": "deny"
+      },
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "fs_write", "effect": "allow" },
+      { "capability": "shell", "effect": "allow" }
+    ]
+  },
+  "welcomeMessage": "維運操作模式 (sonnet-5.5):只透過 ssh 在指定主機執行"
+}

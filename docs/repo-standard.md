@@ -69,6 +69,7 @@ zawa 說「close session / 收工 / 結束這個 session」時,依序:
 | `planner` | `claude-opus-5.5` | 規劃、拆解、架構決策;互動用(`/agent planner`),也供 orchestrator 派工(pipeline 的子項目架構師與審查)。寫檔限 docs/、firstTask.md、tmp/、*.md | `ctrl+shift+p` |
 | `code` | `claude-sonnet-5.5` | 實作、改碼、重構、跑建置與測試 | `ctrl+shift+c` |
 | `aux` | `claude-haiku-5.5` | 分析 log、寫文件等輔助工作。pipeline 不派它寫測試(測試由 `code` 先寫);`doc` 階段改用 sonnet,見 §5a | `ctrl+shift+u` |
+| `ops` | `claude-sonnet-5.5` | 透過 ssh 在指定遠端主機執行含 sudo 的安裝與設定;本機禁 sudo(deniedCommands 與 permissions deny 擋開頭與分隔符、子 shell 後的 sudo),遠端多步驟用 `ssh <host> sudo sh -c '<步驟>'`。由 orchestrator 派,不在 `trustedAgents`,每次派都要 zawa 確認 | 無 |
 
 **存放與同步**:
 

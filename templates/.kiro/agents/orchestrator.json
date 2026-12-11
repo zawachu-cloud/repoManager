@@ -9,8 +9,9 @@
     "read",
     "subagent/aux",
     "subagent/code",
-    "write",
-    "subagent/planner"
+    "subagent/ops",
+    "subagent/planner",
+    "write"
   ],
   "allowedTools": [
     "read",
@@ -22,14 +23,15 @@
   "toolsSettings": {
     "crew": {
       "availableAgents": [
+        "planner",
         "code",
         "aux",
-        "planner"
+        "ops"
       ],
       "trustedAgents": [
+        "planner",
         "code",
-        "aux",
-        "planner"
+        "aux"
       ]
     },
     "write": {
@@ -96,6 +98,7 @@
         "match": [
           "aux",
           "code",
+          "ops",
           "planner"
         ],
         "effect": "allow"
