@@ -260,3 +260,21 @@ Date: 2026-12-10
 🟡 Medium: [決策] psapi-dotnet host_sign_config 一線路一列,含 out_secret、out_prev_secret、out_enabled 與 in_secret、in_prev_secret、in_mode(0 不驗、1 僅記錄、2 強制)。secret 明文存,因 game server 也要讀。快取 30 秒、只放記憶體不放 Redis。不設全域總開關,緊急停用改 DB 的 in_mode。
 🟡 Medium: [決策] psapi-dotnet 簽章失敗處理:平台算不出簽章就不送、當失敗(zawa 不要「改成不簽」的退路);讀 config 失敗放行並記 Error;Redis 故障改記憶體去重;in_mode 非法值當僅記錄。CloudFront 是否轉送 X-Sign-* header 先不處理,上線遇到再說。
 🟡 Medium: [發現] RD01-7283:prod 後台(PHP)game_history 的 sn 參數有 SQL 注入,造成 DB CPU 滿載。GameAPI 的 /Feed/GameHistory 系列用參數化查詢且 sn 為 UInt64,不受影響。待 zawa 決定是否擴大做整個 repo 的 SQL 拼接稽核與 Jira 回覆。
+
+Date: 2026-12-11
+
+🟡 Medium: [決策] psapi-dotnet BU00QA-5163:商戶 API 熔斷器改依 host_id 分組(無 host_id 退回依網域),只有逾時與連不上計入失敗,商戶回任何 HTTP 狀態都不計。舊版一個 container 共用一個,連打無效 token 就讓所有商戶停約 30~70 秒。
+🟡 Medium: [決策] psapi-dotnet 熔斷器管線順序改成熔斷器在外、逾時在內。舊順序逾時在外層,熔斷器看不到逾時,所以逾時從沒被計入。逾時改用商戶自己的 request_timeout,對外仍回 err_code=3,host_error_log 的 30 秒逾時由 6 變 3。
+🟡 Medium: [偏好] psapi-dotnet:AI 建議 BU00QA-5163 從 master 發 patch(問題 v1.4.26 就有,不是進測版本造成),zawa 要求仍做成進測版本的 hotfix(v1.4.32.1)。進測版本抓到的 bug 一律走 hotfix,不看何時引入。
+🟡 Medium: [決策] psapi-dotnet hotfix 連做(v1.4.32.1 到 .3):每個從前一個 hotfix tag 開,只放該修正。hotfix 與 master 的 commit hash 不同但內容相同。master 併入未打 tag 的 v1.4.35 條目,hotfix 的 release note 與 tag report 只在 hotfix branch。
+🟢 Low: [發現] psapi-dotnet 單元測試間歇失敗:SwaggerRemovedTests 漏標 Integration trait,會啟動整個 app 並改 CDNIPChecker 靜態狀態,與 IPFilterServiceTests 並行互相干擾。新增測試改變時序才浮現。已用 CdnStaticState collection(DisableParallelization)修。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.32.2(BU00QA-5168):活動派獎 Eventaward、EventScoreAward 的 amount 為 0 或未帶,改回 status_code=7,不再寫 0 元派獎紀錄。舊版會佔掉名次,之後送正確金額回 12。已被 0 元紀錄佔掉的名次不會自動恢復,QA 要換名次測。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.32.3(BU00QA-5169):換網域 Telegram 通知,V1 首行標成功或失敗,V2 failed 改列 host_id,API 的 error_list 不動。TelegramNotification 失敗重送 3 次(2、5、10 秒),單次逾時 10 秒,最終失敗寫 `TG-NOTIFY-FAILED`。通知 400 的成因未證實,Lambda 不在此 repo。
+🟢 Low: [待辦] psapi-dotnet:`TG-NOTIFY-FAILED` 要補進 master 的 AGENTS.md 稽核標記表。hotfix v1.4.32.3 不合回 master,所以同一修正要另在 master 併入並寫進 v1.4.35 條目。
+🟡 Medium: [專案狀態] debDB 新 workspace Debezium:要把 Debezium 裝在高雄正式 DB 同機,照維運文件分 A 到 E 五段。重啟 MySQL 開 TLS、維運交 AWS 金鑰、網管開防火牆都要等人,先只做唯讀檢查並備好設定檔不啟動。文件的 server id 5702 自相矛盾,動手前要先查衝突。
+🟡 Medium: [規劃] Debezium 安裝的機密處理(提議,zawa 尚未回覆):不用文件的 BY RANDOM PASSWORD,避免密碼印進 session。改在主機端產生密碼,寫入權限 600 的 secrets/db.env。SSH 用 ssh-copy-id,MySQL 用 mysql_config_editor login-path,AI 看不到密碼。
+🟡 Medium: [專案狀態] hr v1.32.3 完成假 Supabase 第 5 批的薪資單部分:產生、鎖定、寄出、重寄、試寄改走假 client,離職結清平均工資刪 mock 分支。9 處沒檢查 error 的寫入改成拋錯,寄送錯誤改中文。離職結清其餘與獎懲留到下一批,第 6、8 批未做。
+🟡 Medium: [決策] hr v1.32.4:員工月中換店,新店產薪會以 (employee_id, period_ym) upsert 蓋掉原店已鎖定的薪資單。決定用「擋」不改唯一鍵:一人一月只該一張,改每店一張會重複扣勞健保、勞退、所得稅。略過別店已鎖定的員工,預覽與 CSV 同步排除並提示。草稿照舊搬到新店,離職結算不排除。
+🔴 High: [經驗] 多步寫入沒有交易時,先寫內容,最後才改狀態旗標。hr 審查發現 confirmPayroll 先改本期狀態再改薪資單,後者失敗會顯示已鎖定、單卻是草稿,按鈕全灰且一鍵寄出寄 0 封,畫面救不回來。已對調順序並補失敗後可重按的測試(待發 v1.32.5)。
+🟡 Medium: [待辦] hr 審查發現但不在這版修:send-payslip Edge Function 的 console.error 會把收件人 email 寫進 log,zawa 同意另開單改記薪資單 id。月中換店前的出勤仍標原店,新店產薪可能漏算,尚未驗證。
+🟡 Medium: [發現] psapi-dotnet 簽章規劃:SetHostDomainV2 的商戶在 body(最多 50 家),GenerateToken 不讀 host_id,依「query 沒 host_id 就不驗章」都會繞過。planner 建議 V2 這次不驗(52 變 51 支),GenerateToken 照掛並記已知缺口。zawa 回覆未見。另開單 [261209]psx1-logout-hits-auth(PSX1/Logout 實際打到 auth),待確認。
