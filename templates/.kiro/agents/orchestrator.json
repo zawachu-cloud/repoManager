@@ -59,7 +59,7 @@
           "*git push*--force*",
           "*git push* -f*",
           "*git clean -*f*",
-          "*sudo *",
+          "sudo *",
           "*mkfs*",
           "*dd if=*",
           "*shutdown*",
