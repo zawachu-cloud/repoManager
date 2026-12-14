@@ -282,3 +282,21 @@ Date: 2026-12-11
 Date: 2026-12-15
 
 🟡 Medium: [決策] 名詞表改為選配,只記 zawa 定案過的用語(同一詞兩義、兩詞同義、或改名)。取代先前「每個 repo 必備名詞表、AI 推定義標(待確認)」的做法。理由:AI 從程式推出的新詞定義容易誤導 zawa,用下來真正有用的只有定案紀錄。新 repo 不預建 docs/glossary.md,既有 repo 的名詞表與條目保留不刪。
+
+Date: 2026-12-14
+
+🟡 Medium: [決策] repoManager 新增 ops agent:只透過 ssh 在遠端用 sudo,本機開頭或串接的 sudo 都擋,不放進信任清單,每次派出要 zawa 核准,已納入 sync-kiro 備份。起因是沒有 sudo 時高雄 DB 主機的維運做不下去。
+🟡 Medium: [發現] ops 派出後仍被 orchestrator 的 `*sudo *` 規則擋下,證實 subagent 同時受父層規則約束。orchestrator 該條改成 `sudo *`(只擋開頭)後,ops 的遠端 sudo 才放行。code 的 commit 訊息含「sudo 」字樣也會被擋。
+🟡 Medium: [專案狀態] debDB 的 Debezium:高雄 DB 的 MySQL 跑在 docker 容器,有 50 多條外部連線。第 2、3 步已完成(重啟停機約 29 秒,開 TLS、binlog ROW、server_id 1025、保留 7 天),4-1、4-2 已查完。接下來等維運確認欄位、交付 AWS 金鑰,以及網管開防火牆,才能做 4-3。
+🟡 Medium: [決策] Debezium:root 密碼沒人知道,不重設 root。重啟時用 init_file 建臨時管理帳號,密碼在主機隨機產生並寫入 600 權限檔,AI 與 zawa 都看不到。重啟後移除 init_file 並刪 SQL 檔,帳號與密碼檔等 Debezium 驗證完再刪。
+🔴 High: [經驗] 對正式主機改設定的 script 要先預演,並把預期改動行數當檢查。這次預演期望 4/4、實得 2/2,抓到 sed 漏掉行尾註解。失敗還原路徑要連密碼檔與臨時帳號一起清,不能只還原設定檔。
+🟡 Medium: [偏好] zawa 授權 ops 用 sudo 後,希望 AI 直接執行,不要把指令丟回給他手動跑。但重啟會中斷 50 多條外部連線,AI 仍先列出連線來源,等他回「可以」才動手。
+🟡 Medium: [專案狀態] psapi-dotnet v1.4.35(BU00QA-5178)補強 PromotionSpin 參數檢查:活動已結束回 7、玩家不存在回 1、金額超過 120,000,000,000 cent 回 15、ID 超過 64 字回 7、同 txn_id 內容不同回 12(完全相同的重送仍回原 grant)。已合 master 並打 tag,dev 13 項驗證通過,Jira 已回覆。
+🟡 Medium: [偏好] psapi-dotnet 5178:AI 建議不檢查玩家是否存在,zawa 仍要求擋。zawa 一度要同 txn_id 一律拒絕,聽完商戶重試可能重複贈送的風險後,同意保留冪等。業務規則 zawa 偏嚴格,AI 要先講清楚風險再讓他定。
+🟡 Medium: [發現] psapi-dotnet dev 的 Admin 端點受各商戶 `Admin_AllowedMaskedIPs` 限制。本機經 NAT 後,dev 看到的來源在另一段網段,只有部分測試商戶放行。整合測試寫死 TEST6 與偽造 X-Real-IP,在本機跑會全部 403,後續要改成可設定 host。
+🟡 Medium: [經驗] /pipeline 收到 Jira 卡但 workspace 屬別的 repo(hr 的 worktree 對到 psapi-dotnet 的卡)時,orchestrator 先派 aux 讀卡判斷歸屬。不屬於當前 repo 就停下請 zawa 換到正確的 workspace 再跑,不在錯的 repo 動手。
+🟡 Medium: [偏好] hr /ledger:食材供應商(鼎宇、陳家肉品、統佑、好運通、米樂家等)的支出類別要設「食材」,因為 zawa 靠類別找帳。他要求把類別空白的供應商筆補上。把這個預設寫進 skill 的提議還沒回覆。信用卡收入管道用 creditcard,入帳日記當日。
+🟡 Medium: [專案狀態] hr 第三輪 /improve-codebase-architecture(zawa 指定只挑一件):選收支記帳資料層改走假 Supabase,假 client 補 `.or()` 解析,預計 v1.32.6。planner 沒有 shell,報告檔名日期取最新版日期(261210),不是今天。
+🟡 Medium: [專案狀態] ansible v1.0.28:backstage 部署排除 app/google-drive-credentials.json 與 google-api.json。artifact 內的刪除,目標機既有的保留,目標機沒有就不會有,維運要手動放。流程是先 sync 到測試機給 RD 驗,RD 回報 OK 才打包。dev 實跑只驗到缺檔情況。
+🟡 Medium: [偏好] zawa 抓到 psapi-dotnet 的 orchestrator session 連續用英文回覆,並指出 USER.md 規定一律繁中。AI 道歉後,最後兩則又變回英文。長 session 與子代理摘要容易漂成英文,每則回覆都要檢查。
+🟢 Low: [發現] hr 米樂家 11 月發票含稅總額與未稅相符(未稅乘 1.05),帳上 6 筆合計比發票多 101 元,子集合比對湊不出來,需要發票明細才能查。AI 沒改任何資料。
