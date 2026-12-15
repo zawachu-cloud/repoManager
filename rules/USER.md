@@ -32,6 +32,7 @@
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
 - `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:升級肉與加量定價、鯛魚改台灣鯛;待確認版面與 logo 向量。
+- `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫(Google 商家、FB、IG、LINE 的資料、素材與貼文草稿,AI 只產草稿)。近期:新增發布包流程,決定先不接發文 API(一週 0~2 篇,FB/IG 用 Meta Business Suite)。
 - `ansible`:遊戲服務 Ansible 部署。近期:v1.0.27 排除憑證檔與 dev/qa 變數;backstage、gameapi 的 migration 寫版本順序待修。
 - `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:/Game/Rtp 與 /Host/SignIn 掛 Inner 白名單(v1.4.33、v1.4.34)、NLog 全面修待確認。
 - `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。
