@@ -97,9 +97,18 @@
         ],
         "effect": "deny"
       },
-      { "capability": "fs_read", "effect": "allow" },
-      { "capability": "fs_write", "effect": "allow" },
-      { "capability": "shell", "effect": "allow" }
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "effect": "allow"
+      }
     ]
   },
   "welcomeMessage": "維運操作模式 (sonnet-5.5):只透過 ssh 在指定主機執行"

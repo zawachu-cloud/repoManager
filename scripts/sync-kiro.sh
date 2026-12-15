@@ -2,6 +2,7 @@
 # 把全域 ~/.kiro/ 的 model routing 設定複製回 templates/.kiro/(版控備份)。
 # 用法:改完 ~/.kiro/ 後執行 scripts/sync-kiro.sh,確認 git diff 後 commit。
 # 只同步下列清單,不會碰 ~/.kiro/ 的其他檔。skill 同步整個目錄,不刪目的地多出的檔。
+# agent 的 hooks 若含 orca 注入的項目(name 以 orca- 開頭,含本機路徑),複製時移除,不進版控;沒有則照舊 cp。
 set -euo pipefail
 
 SRC="${HOME}/.kiro"
@@ -21,8 +22,35 @@ for name in "${AGENTS[@]}"; do
   fi
   python3 -c "import json,sys; json.load(open(sys.argv[1]))" "${src}" \
     || { echo "JSON 格式錯誤:${src},中止" >&2; exit 1; }
-  cp "${src}" "${DST}/agents/${name}.json"
-  echo "agent  ${name}"
+  dst="${DST}/agents/${name}.json"
+  # 有 orca- 開頭的 hook 才改寫並印出移除數量;沒有就不輸出任何東西,走原本的 cp
+  removed="$(python3 - "${src}" "${dst}" <<'PY'
+import json, sys
+src, dst = sys.argv[1], sys.argv[2]
+with open(src, encoding="utf-8") as f:
+    data = json.load(f)
+hooks = data.get("hooks") if isinstance(data, dict) else None
+if isinstance(hooks, list):
+    kept = [h for h in hooks
+            if not (isinstance(h, dict) and str(h.get("name", "")).startswith("orca-"))]
+    n = len(hooks) - len(kept)
+    if n:
+        if kept:
+            data["hooks"] = kept
+        else:
+            del data["hooks"]
+        with open(dst, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(n)
+PY
+)"
+  if [[ -n "${removed}" ]]; then
+    echo "agent  ${name}(略過 ${removed} 個 orca hook)"
+  else
+    cp "${src}" "${dst}"
+    echo "agent  ${name}"
+  fi
 done
 
 for name in "${SKILLS[@]}"; do
