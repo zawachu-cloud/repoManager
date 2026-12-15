@@ -318,3 +318,4 @@ Date: 2026-12-15
 🟡 Medium: [決策] hr 月結廠商(如鼎宇)記帳:spend_date 填實際付款日,period_ym 維持歸屬月,說明加送貨日,保留一單據一筆。付款日要對上現金推估,否則已過盤點日的帳不會扣現金。
 🟡 Medium: [偏好] hr /ledger 日期:zawa 貼的收入日期若對不上今天或晚於今天,AI 先問,不當作今天。他會直接打要記帳的日期。zawa 曾一度說別問,後來發現是自己打錯又改回要問。
 🟢 Low: [專案狀態] hr_db 已 onboard orca:dev 已停用,只收 .env.prod 到 ~/.config/hr_db,setup hook 已生效。來源 repo 的舊 .env.dev 與 .bak 備份要不要刪,zawa 尚未回覆。
+🟡 Medium: [決策] repoManager 收斂為單一 clone `~/orca/projects/repoManager`,`~/proj/my/repoManager` 改為指向它的 symlink,舊 clone 移到 `~/.cache/repoManager-old-clone-261215`。主 clone 靠 `scripts/self-update.sh`(cron 每天、close-session 呼叫)用 ff-only 跟上 main。steering symlink 與 crontab 已改指新路徑。
