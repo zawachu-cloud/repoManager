@@ -24,6 +24,7 @@ ARCHIVE = HOME / ".local/share/ai-session-export"
 SOURCES = [ARCHIVE / "kiro", ARCHIVE / "claude_code"]
 WORKDIR = HOME / ".local/share/ai-heartbeat"
 STATE = WORKDIR / "state.json"
+LOG_FILE = WORKDIR / "heartbeat.log"
 PROJECTS_ROOTS = [HOME / "orca/projects", HOME / "proj/my"]  # new projects go to the first; old ones remain in the second
 FORK_SRC = HOME / "proj/my/ai_session_export/src"
 GITLEAKS_CONFIG = HOME / "proj/my/ai_session_export/.gitleaks.toml"
@@ -33,6 +34,7 @@ ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 sys.path.insert(0, str(FORK_SRC))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from heartbeat_git import sync_and_push  # noqa: E402
 from heartbeat_merge import LINE_OK  # noqa: E402
 try:
     from ai_session_export.redact import redact  # noqa: E402
@@ -43,7 +45,14 @@ except ImportError:  # pragma: no cover
 # ---------- helpers ----------
 
 def log(msg: str) -> None:
-    print(f"[heartbeat {datetime.now():%F %T}] {msg}", flush=True)
+    line = f"[heartbeat {datetime.now():%F %T}] {msg}"
+    print(line, flush=True)
+    try:
+        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError:
+        pass
 
 
 def load_state() -> dict:
@@ -107,8 +116,7 @@ def commit(paths: list[Path], message: str, dry_run: bool) -> None:
                           capture_output=True, text=True).stdout.strip():
         return
     subprocess.run(["git", "-C", str(REPO), "commit", "-q", "-m", message, "--", *rel], check=True)
-    push = subprocess.run(["git", "-C", str(REPO), "push", "-q"], capture_output=True, text=True)
-    log("pushed" if push.returncode == 0 else f"push 失敗(下次 commit 會一起推):{push.stderr.strip()[-200:]}")
+    sync_and_push(REPO, lambda m: log(redact(m)))
 
 
 def clean_lines(raw: str) -> list[str]:

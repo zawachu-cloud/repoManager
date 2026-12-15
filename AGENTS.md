@@ -53,6 +53,7 @@ repoManager/
 │   ├── semantic_search.py         # 本地語意搜尋(Ollama):index / query,給 /recall 用
 │   ├── heartbeat.py               # 自動記憶入口:observe(每日)/ reflect(週三),用唯讀 heartbeat agent
 │   ├── heartbeat_common.py        # heartbeat 共用:路徑、狀態、kiro 執行、gitleaks、commit
+│   ├── heartbeat_git.py           # heartbeat commit 後的 fetch / rebase / push
 │   ├── heartbeat_reflect.py       # weekly reflector(heartbeat.py reflect 的實作)
 │   ├── heartbeat_merge.py         # reflector 的純函式:整理與合併重複筆記
 │   └── link-rules.sh              # 把 rules/*.md symlink 到 ~/.kiro/steering/(換機器跑一次)
@@ -60,6 +61,7 @@ repoManager/
 │   ├── create-repo/SKILL.md
 │   ├── close-session/SKILL.md
 │   └── check-repo/SKILL.md
+├── .gitattributes                 # OBSERVATIONS.md 用 union 合併
 ├── .gitignore
 ├── .env.example
 └── tmp/                           # 暫存(不進版控)

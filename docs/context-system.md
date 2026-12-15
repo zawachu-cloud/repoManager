@@ -160,9 +160,16 @@ python3 ~/proj/my/repoManager/scripts/session_archive.py restore
 | `scripts/heartbeat.py observe` | 每天 12:30(接在 `session-export.sh` 最後)。挑出大小有變的存檔(新 session 或續聊),一次最多 40 個,交給 Kiro 寫 🔴🟡🟢,追加到 `OBSERVATIONS.md` 並 commit。失敗不推進狀態,下次重試同一批。 |
 | `scripts/heartbeat.py reflect` | 每週三 13:00(cron `0 13 * * 3`)。① 依過去 7 天存檔與各 repo AGENTS.md(repo 位於 `~/orca/projects/` 與 `~/proj/my/` 兩處)**直接**更新 `USER.md`「目前的專案」(只改這段,repo 要真的存在)② 刪掉超過 30 天的 🟢(程式判斷,不靠 AI)③ 產出規則候選與問題寫進 `contexts/memory/pending-review.md`,並直接合併重複筆記(細節見下方)。 |
 | Kiro agent `heartbeat` | `~/.kiro/agents/heartbeat.json`(sonnet-5.5),只有 read/grep/glob,**不能寫檔或執行指令**(已實測)。結果印在標記之間,由腳本驗證格式 → 遮罩 → gitleaks → 寫檔 → 只 commit 碰到的檔。 |
-| 程式檔案 | `heartbeat.py`(入口與 observe)、`heartbeat_reflect.py`(reflect)、`heartbeat_common.py`(路徑、狀態、kiro 執行、gitleaks、commit)、`heartbeat_merge.py`(純函式:整理與合併重複筆記)。 |
+| 程式檔案 | `heartbeat.py`(入口與 observe)、`heartbeat_reflect.py`(reflect)、`heartbeat_common.py`(路徑、狀態、kiro 執行、gitleaks、commit)、`heartbeat_git.py`(commit 後的 fetch / rebase / push)、`heartbeat_merge.py`(純函式:整理與合併重複筆記)。 |
 | 不回灌 | heartbeat 的 Kiro session 在 `~/.local/share/ai-heartbeat/` 執行,匯出時用 `--kiro-exclude-cwd` 排除,不會變成下一輪的觀察來源。 |
-| 狀態 / log | `~/.local/share/ai-heartbeat/state.json`(各存檔上次觀察時的大小)、`last-obs.log`、`last-reflect.log`、`cron.log`。 |
+| 狀態 / log | `~/.local/share/ai-heartbeat/state.json`(各存檔上次觀察時的大小)、`last-obs.log`、`last-reflect.log`、`cron.log`、`heartbeat.log`(所有 heartbeat 訊息,見下)。 |
+
+- **commit 後同步**(`heartbeat_common.commit()` 呼叫 `heartbeat_git.sync_and_push`):commit 後 fetch、rebase 到上游、push 到上游(明確指定 remote 與 branch)。
+  - 略過、不 fetch/rebase/push,commit 留在本機:已追蹤檔有未 commit 變更、沒有上游、repo 已在 rebase 中。
+  - rebase 衝突:先記下衝突檔,`rebase --abort`,不 push。abort 失敗時 log 寫「需手動處理」。
+  - 不 force、不 autostash、不重試。fetch/push 有逾時,ssh 用 BatchMode(不卡密碼提示)。
+- **heartbeat.log**:`~/.local/share/ai-heartbeat/heartbeat.log`,每則 heartbeat 訊息追加一行,寫入前經 redact。不輪替。
+- **OBSERVATIONS.md 用 union**:根目錄 `.gitattributes` 對 `contexts/memory/OBSERVATIONS.md` 設 `merge=union`,只對這個檔。兩邊都追加時自動保留兩邊。已知取捨:週三 reflect 刪行或合併時,若遠端同時追加,union 可能讓已刪行復活或重複,下次 reflect 會再清。
 
 - reflect 的輸出分三類,各自的處理方式不同:
   - **規則候選**:寫進 `pending-review.md`,每則附一行白話「影響」(套用後 AI 的哪個行為會改變),**zawa 核准才套用**到 `rules/`。
