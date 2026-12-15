@@ -300,3 +300,21 @@ Date: 2026-12-14
 🟡 Medium: [專案狀態] ansible v1.0.28:backstage 部署排除 app/google-drive-credentials.json 與 google-api.json。artifact 內的刪除,目標機既有的保留,目標機沒有就不會有,維運要手動放。流程是先 sync 到測試機給 RD 驗,RD 回報 OK 才打包。dev 實跑只驗到缺檔情況。
 🟡 Medium: [偏好] zawa 抓到 psapi-dotnet 的 orchestrator session 連續用英文回覆,並指出 USER.md 規定一律繁中。AI 道歉後,最後兩則又變回英文。長 session 與子代理摘要容易漂成英文,每則回覆都要檢查。
 🟢 Low: [發現] hr 米樂家 11 月發票含稅總額與未稅相符(未稅乘 1.05),帳上 6 筆合計比發票多 101 元,子集合比對湊不出來,需要發票明細才能查。AI 沒改任何資料。
+
+Date: 2026-12-15
+
+🟡 Medium: [專案狀態] psapi-dotnet v1.5.1(RD01-7042):SetHostDomainV2 查商戶出錯時改回 403,log 記 reason=host_lookup_error。不存在商戶回 500 的根因是預設 SlotGame 連線失敗,維運說的「查無就丟例外」不成立。Stage 的預設連線是否異常待維運確認。Jira 回覆草稿待 zawa 確認。
+🟡 Medium: [決策] psapi-dotnet 對外不區分「查無商戶」與「DB 故障」,一律回 403,內部用 reason 與 Error log 區分。若 DB 故障回 503,外部就能用 403/503 差異列舉商戶是否存在。
+🟡 Medium: [發現] psapi-dotnet RD01-7042:v1.2.3 沒有 403 路徑,prod 11/07 的 787 筆 200 判斷全是 status_code=14(不在白名單)、整批被拒、未寫入,信心約 90%。依據是 body 大小公式,50 個 32 字元 id 剛好 1,819 bytes。要排除寫入,請維運查 monitor 通知與 host_domain_log。
+🟡 Medium: [待辦] psapi-dotnet 熔斷 issue(261215 sethostdomainv2-host-lookup-no-breaker,待確認):不存在的商戶改走預設連線查 BackStage,失敗無保護且查無不快取。建議只對預設連線加熔斷(連續 5 次失敗熔斷 30 秒),查無負快取 30 秒。呼叫點用語法樹算是 92 處,grep 的 103 行含定義、註解與 log。
+🟡 Medium: [決策] psapi-dotnet Promotion Spin 新增風控係數 risk_ratio(CreateEvent 選填):不填或 0 當 100,1~99 回 7,超過 10000 回 15,DB 欄位 INT UNSIGNED 預設 100。GameAPI 只驗證與儲存,超限關閉活動由 GS 做,告警不在範圍。migration 版號 v1.5.0 要與 master 已有的 v1.5.0 tag 核對。
+🟡 Medium: [偏好] zawa 不要 AI 加規格書沒寫的東西。AI 建議 EventStatus 回傳 risk_ratio,zawa 回「文件沒有寫吧?」,AI 改成不做。規劃時只做規格明載的項目,自己的建議要標明是建議。
+🟡 Medium: [決策] psapi-dotnet Integration 測試去掉寫死 DB 帳密:連線字串只讀環境變數 ConnectionStrings__SlotGame,缺設定時用 [IntegrationFact] 跳過,API 位址可用 IntegrationTest__* 覆寫。zawa 決定 dev 密碼不換、不改寫 git 歷史,只去除版控內的資訊。
+🟡 Medium: [經驗] 派 aux 盤點寫死帳密時,第一次 grep 又把含密碼的整行印進輸出(這次是 psapi-dotnet)。prompt 要寫明只列檔名與行號、不印行內容,或先遮罩再輸出。清除後用暫存雜湊或 grep -F 比對確認 0 命中,暫存檔用 shred 刪。
+🟡 Medium: [專案狀態] hr v1.32.6、v1.32.7:收支、獎懲、離職結清改走假 Supabase,mockStore 刪除,假表自存資料。線上有 3 處改成報錯:刪類別前的引用計數、復職刪快照、離職結清特休只略過「尚未達給假年資」。1329 測試全綠。
+🟡 Medium: [偏好] zawa 嫌 hr 假 Supabase 遷移「連改好幾次」,要求一次做完。同類遷移合併成一次 /pipeline,分版本依序上線,不要一批一批問。
+🟡 Medium: [專案狀態] hr v1.32.8:離職結清寫入順序改成 特休結清、快照、刪未來排班與排休、員工停用、稽核。前四步失敗時員工仍在職,可直接重按。最後稽核失敗無法重按,zawa 已接受。
+🟡 Medium: [決策] hr 的 /ledger skill 搬到 hr_db(first workspace),因 hr_db 的 AGENTS.md 較小。算日期仍 import hr 的 bank-days.js、owner-advance.js,記帳前先 fetch,hr 落後且依賴檔有變就停下。hr_db 例外允許 /ledger 寫 prod,仍先列明細等 yes。每天開新 session、用 code agent。
+🟡 Medium: [決策] hr 月結廠商(如鼎宇)記帳:spend_date 填實際付款日,period_ym 維持歸屬月,說明加送貨日,保留一單據一筆。付款日要對上現金推估,否則已過盤點日的帳不會扣現金。
+🟡 Medium: [偏好] hr /ledger 日期:zawa 貼的收入日期若對不上今天或晚於今天,AI 先問,不當作今天。他會直接打要記帳的日期。zawa 曾一度說別問,後來發現是自己打錯又改回要問。
+🟢 Low: [專案狀態] hr_db 已 onboard orca:dev 已停用,只收 .env.prod 到 ~/.config/hr_db,setup hook 已生效。來源 repo 的舊 .env.dev 與 .bak 備份要不要刪,zawa 尚未回覆。
