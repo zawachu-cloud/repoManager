@@ -278,3 +278,7 @@ Date: 2026-12-11
 🔴 High: [經驗] 多步寫入沒有交易時,先寫內容,最後才改狀態旗標。hr 審查發現 confirmPayroll 先改本期狀態再改薪資單,後者失敗會顯示已鎖定、單卻是草稿,按鈕全灰且一鍵寄出寄 0 封,畫面救不回來。已對調順序並補失敗後可重按的測試(待發 v1.32.5)。
 🟡 Medium: [待辦] hr 審查發現但不在這版修:send-payslip Edge Function 的 console.error 會把收件人 email 寫進 log,zawa 同意另開單改記薪資單 id。月中換店前的出勤仍標原店,新店產薪可能漏算,尚未驗證。
 🟡 Medium: [發現] psapi-dotnet 簽章規劃:SetHostDomainV2 的商戶在 body(最多 50 家),GenerateToken 不讀 host_id,依「query 沒 host_id 就不驗章」都會繞過。planner 建議 V2 這次不驗(52 變 51 支),GenerateToken 照掛並記已知缺口。zawa 回覆未見。另開單 [261209]psx1-logout-hits-auth(PSX1/Logout 實際打到 auth),待確認。
+
+Date: 2026-12-15
+
+🟡 Medium: [決策] 名詞表改為選配,只記 zawa 定案過的用語(同一詞兩義、兩詞同義、或改名)。取代先前「每個 repo 必備名詞表、AI 推定義標(待確認)」的做法。理由:AI 從程式推出的新詞定義容易誤導 zawa,用下來真正有用的只有定案紀錄。新 repo 不預建 docs/glossary.md,既有 repo 的名詞表與條目保留不刪。

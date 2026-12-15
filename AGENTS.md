@@ -29,7 +29,7 @@ repoManager/
 ├── README.md                      # 入口說明
 ├── docs/
 │   ├── repo-standard.md           # repo 必備結構 + close session 規範(單一真實來源)
-│   ├── glossary.md                # 本 repo 的名詞表(格式見檔案開頭)
+│   ├── glossary.md                # 名詞表(選配,只記定案用語)
 │   └── context-system.md          # context 系統:三層記憶、資料流、機密處理、分階段計畫
 ├── rules/                         # L3 全域規則(symlink 到 ~/.kiro/steering/,每個 session 自動載入)
 │   ├── SOUL.md                    # AI 行為基調
@@ -67,7 +67,7 @@ repoManager/
 
 ## repo 標準(摘要)
 
-一個 repo 完成後根目錄應有:`AGENTS.md`(精簡資訊)、`docs/`(完整資訊)、`docs/glossary.md`(名詞表,可先放空)、`firstTask.md`(第 1 份工作,暫存)、`.env`(機密,不進版控)、`.env.example`、`tmp/`(暫存,不進版控)、`.gitignore`、`.git/`。
+一個 repo 完成後根目錄應有:`AGENTS.md`(精簡資訊)、`docs/`(完整資訊)、`firstTask.md`(第 1 份工作,暫存)、`.env`(機密,不進版控)、`.env.example`、`tmp/`(暫存,不進版控)、`.gitignore`、`.git/`。
 **完整定義與理由見 `docs/repo-standard.md`**,勿在此處重複細節(省 token、避免兩處不同步)。
 
 ## 慣例(對齊 ~/proj/my/hr)

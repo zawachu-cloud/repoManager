@@ -11,7 +11,6 @@
 |------|------|:------:|------|
 | `AGENTS.md` | 檔案 | ✅ | 本 repo 的**精簡**資訊:總覽、技術棧、慣例、指令、指向 `docs/` 找完整資訊。給 AI/新成員開工前先讀。 |
 | `docs/` | 目錄 | ✅ | **完整**資訊所在:feature / issue / 待辦 / 設計 / 決策紀錄。AGENTS.md 只摘要,細節一律放這裡。 |
-| `docs/glossary.md` | 檔案 | ✅ | 業務名詞表。格式與寫入規則見檔案開頭,範本 `templates/docs/glossary.md`;內容可以先放空(只有標題與表頭)。 |
 | `firstTask.md` | 檔案 | ✅(暫存) | 第 1 份工作的說明。切到此 repo 開新 session 時,第一件事就是讀它。完成後可刪或歸檔到 `docs/`。 |
 | `.env` | 檔案 | ❌ | 機密資訊(金鑰/密碼/連線字串)。**絕不進版控**。 |
 | `.env.example` | 檔案 | ✅ | `.env` 的範本(只有 key、無真值),讓他人知道需要哪些變數。 |
@@ -19,6 +18,8 @@
 | `.gitignore` | 檔案 | ✅ | 至少忽略 `.env`、`.env.*`(保留 `!.env.example`)、`tmp/`。 |
 | `.git/` | 目錄 | — | git 儲存庫(`git init` 或 clone 產生)。 |
 
+> 選配:`docs/glossary.md` 只記 zawa 定案過的歧義用語,第一次需要時從 `templates/docs/glossary.md` 建立,不預先建空檔。一般新詞不收。
+>
 > 命名註記:本標準用 **`docs/`**(對齊 ~/proj/my/hr)。既有 repo 若用 `doc/` 亦視為合規,`check-repo` 兩者皆接受。
 
 ## 2. 建立新 repo 的流程(create-repo)
@@ -37,7 +38,7 @@ zawa 說「close session / 收工 / 結束這個 session」時,依序:
 
 1. **檢查未辦事項**:本 session 有無待完成的修改、未跑的測試、未回覆的問題、TODO/暫緩項。**有就先列出並處理或向 zawa 確認**,不略過。
 2. **檢查 git 狀態是否乾淨**:`git status` 應無未預期的未追蹤/未提交變更;確認 `.env` 等機密**沒有**被 add 進去。
-3. **檢查本 session 的動作與文件是否一致**:這次改了什麼,就對照 `AGENTS.md`、`docs/`、`firstTask.md` 是否同步更新;發現落差就補正或明確回報。本 session 出現新業務名詞或改名,對照 `docs/glossary.md` 是否已更新。順便檢查 repoManager `rules/USER.md`「目前的專案」中當下 repo 那一行,需要才更新(只動那一行)。
+3. **檢查本 session 的動作與文件是否一致**:這次改了什麼,就對照 `AGENTS.md`、`docs/`、`firstTask.md` 是否同步更新;發現落差就補正或明確回報。本 session 有 zawa 定案的用語(歧義或改名),確認已寫進 `docs/glossary.md`(沒有該檔就從範本建)。順便檢查 repoManager `rules/USER.md`「目前的專案」中當下 repo 那一行,需要才更新(只動那一行)。
 4. **清理暫存**:刪除不必要的 `tmp/` 檔。zawa 已授權這類刪除,範圍以外仍依「破壞性動作先確認」。
    - **直接刪**:本 session 由 AI 建立、對應工作已完成的 `tmp/` 檔,包含計畫檔 `plan-*`(中型以上任務的計畫須已存進 `docs/issues/`,見 §5a;沒存的先存再刪,或列入回報)、審查檔 `review-*`、已交接的架構報告 `arch-*`、log 篩選檔 `log-*`、下載的參考原文、`.bak` 備份、下載過程的暫存檔。
    - **先問 zawa**:zawa 放進 `tmp/` 的資料、之前 session 留下或來源不明的檔、對應工作還沒完成的檔。
@@ -51,7 +52,7 @@ zawa 說「close session / 收工 / 結束這個 session」時,依序:
 
 對指定目錄,逐項核對:
 
-- **結構**:§1 必備項目是否齊全(`AGENTS.md`、`docs/`、`docs/glossary.md`(缺少為 ❌)、`.env.example`、`.gitignore`、`.git/`;`firstTask.md`/`tmp/` 視階段而定)。
+- **結構**:§1 必備項目是否齊全(`AGENTS.md`、`docs/`、`.env.example`、`.gitignore`、`.git/`;`firstTask.md`/`tmp/` 視階段而定)。`docs/glossary.md` 為選配,缺少不算問題。
 - **.gitignore 有效性**:`.env`、`.env.*`、`tmp/` 確實被忽略;`.env.example` 未被忽略。
 - **.kiroignore(若存在)**:未列 `tmp/`(會擋指定讀取)。
 - **機密外洩**:`git ls-files` 不應出現 `.env`、`.env.*`(除 `.env.example`)、`tmp/` 內容。
