@@ -26,13 +26,16 @@ if ! g rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
 fi
 
 # 不卡在密碼提示;逾時 60 秒
-if ! GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' \
+if ! GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=10}" \
      timeout 60 git -C "${REPO}" fetch -q >/dev/null 2>&1; then
   skip "fetch 失敗(網路或 remote 不可用)"
 fi
 
 before="$(g rev-parse HEAD)"
 if ! g merge -q --ff-only '@{u}' >/dev/null 2>&1; then
+  if g merge-base --is-ancestor HEAD '@{u}' >/dev/null 2>&1; then
+    skip "快轉失敗(可能未追蹤檔與上游新增檔衝突)"
+  fi
   skip "無法快轉(本機與上游分岔)"
 fi
 after="$(g rev-parse HEAD)"

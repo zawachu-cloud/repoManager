@@ -39,6 +39,8 @@ git ls-files --error-unmatch .env 2>/dev/null && echo "⚠️ .env 被追蹤了!
 
 檔案:`~/orca/projects/repoManager/rules/USER.md`(全域規則,`~/.kiro/steering/USER.md` 是它的 symlink)。
 
+動手前先執行 `~/orca/projects/repoManager/scripts/self-update.sh`,讓主 clone 跟上 origin,避免 push 被拒(失敗或略過只回報)。
+
 - 依本 session 做的事與該 repo 的 `AGENTS.md`,判斷當下 repo 那一行是否缺、是 `<待補>`、或用途已改變。需要才改,**一行為限**,不動其他 repo 的行與其他段落。
 - 新 repo 不在清單 → 加一行。
 - 只寫用途與方向,不寫憑證與資料內容(姓名、身分證、薪資數字、帳號)。

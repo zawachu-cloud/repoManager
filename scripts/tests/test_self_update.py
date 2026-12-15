@@ -30,9 +30,10 @@ def commit_file(repo, rel, text):
     git(repo, "commit", "-q", "-m", f"change {rel}")
 
 
-def run_update(repo):
-    return subprocess.run(["bash", str(SCRIPT), str(repo)], capture_output=True, text=True,
-                          env=ENV, timeout=120)
+def run_update(repo, env=None):
+    # Run the script directly (not via bash) so a missing +x bit is caught, as cron does.
+    return subprocess.run([str(SCRIPT), str(repo)], capture_output=True, text=True,
+                          env=env or ENV, timeout=120)
 
 
 class SelfUpdateTestCase(unittest.TestCase):
@@ -60,6 +61,11 @@ class SelfUpdateTestCase(unittest.TestCase):
 
     def head(self):
         return git(self.clone, "rev-parse", "HEAD")
+
+
+class ExecutableTest(unittest.TestCase):
+    def test_script_has_executable_bit(self):
+        self.assertTrue(os.access(SCRIPT, os.X_OK))
 
 
 class FastForwardTest(SelfUpdateTestCase):
@@ -106,7 +112,19 @@ class DivergedTest(SelfUpdateTestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(self.head(), before)
         self.assertIn("略過", result.stdout)
-        self.assertIn("無法快轉", result.stdout)
+        self.assertIn("分岔", result.stdout)
+
+    def test_untracked_file_clashing_with_upstream_file_is_skipped_as_ff_failure(self):
+        self.push_from_other("b.txt", "upstream\n")
+        (self.clone / "b.txt").write_text("local untracked\n", encoding="utf-8")
+        before = self.head()
+        result = run_update(self.clone)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(self.head(), before)
+        self.assertEqual((self.clone / "b.txt").read_text(encoding="utf-8"), "local untracked\n")
+        self.assertIn("略過", result.stdout)
+        self.assertIn("快轉失敗", result.stdout)
+        self.assertNotIn("分岔", result.stdout)
 
 
 class UnsafeStateTest(SelfUpdateTestCase):
@@ -141,6 +159,7 @@ class UnsafeStateTest(SelfUpdateTestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(self.head(), before)
         self.assertIn("略過", result.stdout)
+        self.assertIn("merge", result.stdout)
 
     def test_unreachable_remote_is_skipped(self):
         git(self.clone, "remote", "set-url", "origin", str(self.origin.parent / "missing.git"))
@@ -150,6 +169,19 @@ class UnsafeStateTest(SelfUpdateTestCase):
         self.assertEqual(self.head(), before)
         self.assertIn("略過", result.stdout)
         self.assertIn("fetch", result.stdout)
+
+
+class SshCommandTest(SelfUpdateTestCase):
+    def test_existing_git_ssh_command_is_not_overridden(self):
+        # a fake ssh wrapper records that it ran; the origin is an ssh-style URL so git uses it
+        marker = self.origin.parent / "ssh-used"
+        fake = self.origin.parent / "fake-ssh.sh"
+        fake.write_text(f"#!/bin/sh\ntouch {marker}\nexit 1\n", encoding="utf-8")
+        fake.chmod(0o755)
+        git(self.clone, "remote", "set-url", "origin", "ssh://git@example.invalid/x.git")
+        result = run_update(self.clone, env={**ENV, "GIT_SSH_COMMAND": str(fake)})
+        self.assertEqual(result.returncode, 0)
+        self.assertTrue(marker.exists())
 
 
 class SessionExportCallsSelfUpdateTest(unittest.TestCase):
