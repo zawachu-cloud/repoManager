@@ -44,7 +44,7 @@ zawa 說「close session / 收工 / 結束這個 session」時,依序:
    - **先問 zawa**:zawa 放進 `tmp/` 的資料、之前 session 留下或來源不明的檔、對應工作還沒完成的檔。
    - **做法**:只刪 `tmp/` 內的檔,逐檔刪,不用 `rm -rf`;空目錄可用 `rmdir`。`tmp/` 目錄本身保留。回報刪了哪些、哪些留著等 zawa 決定。
 
-最後執行 `~/proj/my/repoManager/scripts/session-export.sh --current` 匯出本 session 對話(見 `docs/context-system.md` §2a)。
+最後執行 `~/orca/projects/repoManager/scripts/session-export.sh --current` 匯出本 session 對話(見 `docs/context-system.md` §2a)。
 
 > **commit / push 由 AI 決定、直接執行,不用再問 zawa**(zawa 已授權);但**破壞性動作**(force push、`reset --hard`、drop/truncate)與**機密外洩風險**仍須先確認。push 前務必確認 `.env` 未被 add。
 

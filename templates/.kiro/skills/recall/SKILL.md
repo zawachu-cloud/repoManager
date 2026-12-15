@@ -12,13 +12,13 @@ description: 語意搜尋 zawa 過去的 AI 對話存檔(Kiro、Claude Code)與 
 ## 1. 先 grep 記憶(便宜、精準)
 
 ```bash
-grep -n -i "<關鍵字>" ~/proj/my/repoManager/contexts/memory/OBSERVATIONS.md
+grep -n -i "<關鍵字>" ~/orca/projects/repoManager/contexts/memory/OBSERVATIONS.md
 ```
 
 ## 2. 語意搜尋
 
 ```bash
-~/proj/my/repoManager/scripts/semantic_search.py query "<用自然語言描述要找的事>" -k 8
+~/orca/projects/repoManager/scripts/semantic_search.py query "<用自然語言描述要找的事>" -k 8
 ```
 
 - 選項:`--project <目錄片段>`(例:`hr`、`psapi-dotnet`)、`--since YYYY-MM-DD`、`--json`、`--chars 600`(片段長度)、`--no-refresh`(不先更新索引,較快)。
@@ -35,4 +35,4 @@ grep -n -i "<關鍵字>" ~/proj/my/repoManager/contexts/memory/OBSERVATIONS.md
 ## 疑難排解
 
 - `semantic-search 失敗`:`curl -s 127.0.0.1:11434/api/version` 確認 Ollama;沒回應就 `systemctl --user restart ollama`。
-- 結果都是舊的:`~/proj/my/repoManager/scripts/semantic_search.py index`(每天 12:30 cron 也會跑)。
+- 結果都是舊的:`~/orca/projects/repoManager/scripts/semantic_search.py index`(每天 12:30 cron 也會跑)。

@@ -105,7 +105,7 @@ ai_session_export 用**狀態檔**(預設在 `~/.local/share/ai-session-export/`
 | 元件 | 位置 | 說明 |
 |------|------|------|
 | 匯出工具 | `~/proj/my/ai_session_export`(private fork;`origin`=zawachu-cloud,`upstream`=grapeot) | 新增 `--source kiro`、`--session-id`、`--kiro-workspace-root`(Kiro 新舊格式,見 §2a);`redact.py` 對所有來源遮罩。venv 在 `.venv/`。 |
-| 入口腳本 | `scripts/session-export.sh` | 無參數(cron):kiro + claude-code 增量 → gitleaks → 加密備份並 push。`--current`(close-session):只匯出 `$KIRO_SESSION_ID`。 |
+| 入口腳本 | `scripts/session-export.sh` | 無參數(cron):開頭先自我更新(`scripts/self-update.sh`,`git pull --ff-only`;有未 commit 變更、分岔、fetch 失敗等都只略過並寫 log,不中斷)→ kiro + claude-code 增量 → gitleaks → 加密備份並 push。`--current`(close-session):只匯出 `$KIRO_SESSION_ID`。 |
 | 加密備份 | `scripts/session_archive.py backup / restore` | 每個檔各自 age 加密成 `blobs/<hash>.age`,檔名用雜湊(原檔名含標題),對照表 `manifest.json.age` 也加密。只重新加密有變動的檔(本機 `.backup_index.json` 記 sha256)。 |
 | 備份 repo | `~/proj/my/private_session_data` → `zawachu-cloud/private_session_data`(private) | 只有加密檔。 |
 | 金鑰 | `~/proj/my/age.txt`(600,不在任何 repo) | **金鑰遺失 = 備份無法還原**。要另外安全保存(例如密碼管理器)。 |
@@ -117,13 +117,14 @@ gitleaks 有命中時,cron **不備份**並以 exit 2 結束,看 `logs/gitleaks-
 **換電腦**:
 
 ```bash
-git clone git@github.com:zawachu-cloud/repoManager.git ~/proj/my/repoManager
+mkdir -p ~/orca/projects ~/proj/my
+git clone git@github.com:zawachu-cloud/repoManager.git ~/orca/projects/repoManager
 git clone git@github.com:zawachu-cloud/ai_session_export.git ~/proj/my/ai_session_export
 git clone git@github.com:zawachu-cloud/private_session_data.git ~/proj/my/private_session_data
 # 放回 ~/proj/my/age.txt(chmod 600)
 cd ~/proj/my/ai_session_export && python3 -m venv .venv && .venv/bin/pip install -e .
-python3 ~/proj/my/repoManager/scripts/session_archive.py restore
-~/proj/my/repoManager/scripts/link-rules.sh
+python3 ~/orca/projects/repoManager/scripts/session_archive.py restore
+~/orca/projects/repoManager/scripts/link-rules.sh
 # 重裝 crontab 那一行(見上表)
 ```
 

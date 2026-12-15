@@ -37,6 +37,8 @@ exec 9>"${LOG_DIR}/.lock"
 flock -n 9 || { echo "另一個匯出正在執行,略過"; exit 0; }
 
 echo "=== $(date '+%F %T') session-export"
+# 先讓 repoManager 跟上遠端(ff-only);任何結果都不中斷匯出
+"${REPO_ROOT}/scripts/self-update.sh" || true
 "${PY}" "${EXPORTER}/export_sessions.py" --source kiro --kiro-exclude-cwd "${HEARTBEAT_DIR}"
 if [[ -d "${HOME}/.claude/projects" ]]; then
   "${PY}" "${EXPORTER}/export_sessions.py" --source claude-code

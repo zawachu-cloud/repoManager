@@ -16,7 +16,9 @@
 ## 換機器
 
 ```
-git clone git@github.com:zawachu-cloud/repoManager.git ~/proj/my/repoManager
+mkdir -p ~/orca/projects
+git clone git@github.com:zawachu-cloud/repoManager.git ~/orca/projects/repoManager
+cd ~/orca/projects/repoManager
 cp -r templates/.kiro/agents templates/.kiro/skills ~/.kiro/   # 還原角色 agent 與 pipeline
 scripts/link-rules.sh                                          # 掛上全域規則
 ```

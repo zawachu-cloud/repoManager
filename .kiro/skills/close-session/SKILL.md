@@ -37,7 +37,7 @@ git ls-files --error-unmatch .env 2>/dev/null && echo "⚠️ .env 被追蹤了!
 
 ## 步驟 3b:更新 USER.md 的「目前的專案」(只動當下 repo 那一行)
 
-檔案:`~/proj/my/repoManager/rules/USER.md`(全域規則,`~/.kiro/steering/USER.md` 是它的 symlink)。
+檔案:`~/orca/projects/repoManager/rules/USER.md`(全域規則,`~/.kiro/steering/USER.md` 是它的 symlink)。
 
 - 依本 session 做的事與該 repo 的 `AGENTS.md`,判斷當下 repo 那一行是否缺、是 `<待補>`、或用途已改變。需要才改,**一行為限**,不動其他 repo 的行與其他段落。
 - 新 repo 不在清單 → 加一行。
@@ -46,7 +46,7 @@ git ls-files --error-unmatch .env 2>/dev/null && echo "⚠️ .env 被追蹤了!
 
 ## 步驟 3c:提醒待確認的記憶變更
 
-`~/proj/my/repoManager/contexts/memory/pending-review.md` 有未打勾(`- [ ]`)的項目時,在收尾報告最後列出數量並提醒 zawa。zawa 說要套用哪幾項才改 `rules/`,AI 不自己套用。
+`~/orca/projects/repoManager/contexts/memory/pending-review.md` 有未打勾(`- [ ]`)的項目時,在收尾報告最後列出數量並提醒 zawa。zawa 說要套用哪幾項才改 `rules/`,AI 不自己套用。
 
 ## 步驟 4:清理暫存
 
@@ -58,10 +58,14 @@ git ls-files --error-unmatch .env 2>/dev/null && echo "⚠️ .env 被追蹤了!
 **破壞性動作**(force push、`reset --hard`、drop/truncate)仍須先向 zawa 確認。
 若該 repo 自己的 `AGENTS.md` 另有部署/push 規範(如先 DB 後前端),以該 repo 規範為準。
 
+## 步驟 5b:repoManager 推上 main 後讓全域規則跟上
+
+本 repo 是 repoManager(含其 orca worktree)且本次有推上 main 時,執行 `~/orca/projects/repoManager/scripts/self-update.sh`,把主 clone 快轉到最新(全域規則與 cron 都讀主 clone)。腳本失敗或略過只回報,不擋收尾。
+
 ## 步驟 6:匯出本 session 對話(最後做,才包含上面的收尾內容)
 
 ```bash
-~/proj/my/repoManager/scripts/session-export.sh --current
+~/orca/projects/repoManager/scripts/session-export.sh --current
 ```
 - 只匯出 `$KIRO_SESSION_ID` 這一個 session 到 `~/.local/share/ai-session-export/kiro/`(已遮罩金鑰),不掃其他 session、不備份。加密備份由每天 12:30 的 cron 做。
 - 失敗(例如 `KIRO_SESSION_ID` 未設定、venv 不存在)只回報,不擋收尾;cron 會補上。

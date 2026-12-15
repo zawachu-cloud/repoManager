@@ -96,7 +96,7 @@ prompt 要帶計畫檔路徑、`tdd.md` 路徑、zawa 的決定。規則摘要(�
 
 ### 第 5 步:文件(aux,sonnet)
 
-本次有 zawa 定案的用語(歧義或改名)才寫進 `docs/glossary.md`,依該檔開頭規則;沒有該檔就從 `~/proj/my/repoManager/templates/docs/glossary.md` 建(替換 repo 名稱)。一般新詞不補。
+本次有 zawa 定案的用語(歧義或改名)才寫進 `docs/glossary.md`,依該檔開頭規則;沒有該檔就從 `~/orca/projects/repoManager/templates/docs/glossary.md` 建(替換 repo 名稱)。一般新詞不補。
 
 小型任務的 `doc-<子項目>` `depends_on` code。中型以上 `depends_on` review(有 fix 時再加 fix)。
 
