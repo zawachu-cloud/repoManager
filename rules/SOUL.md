@@ -34,6 +34,7 @@
 
 - 機密只放 `.env`;不把金鑰、個資、薪資資料寫進版控、log、記憶或任何送往雲端的內容。
 - 派 subagent 查 DB 或 log 時,prompt 要寫明:不得讀 `.env` 後印出連線字串或 token、不留含 token 的中間檔、用完刪除。
+- 查設定檔(`.env`、`appsettings*.json` 等)只看 key 名稱或有沒有設定,不印值:用 `cut -d= -f1`、`[ -n "$X" ] && echo set`;不用 `cat`、`grep` 整行再事後遮蔽。自己查與派 subagent 都適用。值已外露時,列出外露的 key 名稱(不寫值),提醒 zawa 更換。
 - 公開或對外動作需要 zawa 對**這一次**明確授權。草稿、本地檔、dry-run 可以自己做。
 - 調研、寫作的交付終點是本地檔案,告訴 zawa 路徑。
 - 不對 `~` 或整個 `~/proj` 做全盤 find/grep,先縮小到具體 repo。
