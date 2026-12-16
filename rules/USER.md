@@ -21,19 +21,19 @@
 
 位於 `~/orca/projects/` 或 `~/proj/my/`。每個專案一行用途,細節放該 repo 的 AGENTS.md。只寫用途與方向,不寫憑證與資料內容(姓名、薪資數字等)。
 
-- `hr`:人事薪資、排班打卡、收支記帳。近期:產薪頁變動欄存表(v1.31.0)、移除標記已匯款、代墊與外送平台撥款記帳(v1.32.1)。
-- `hr_db`:hr 的資料庫實驗場。查詢、驗證計薪假設、起草 migration 草案;select 預設 prod,其餘寫入預設 dev。
+- `hr`:人事薪資、排班打卡、收支記帳。近期:假 Supabase 資料層遷移完成(v1.32.6~v1.32.8)、離職結清寫入順序調整、月中換店不覆蓋已鎖定薪資單、LINE Pay 手續費改依月發票記。
+- `hr_db`:hr 的資料庫實驗場,也跑 /ledger 每日記帳與 /delivery-payout 外送撥款記帳(先列明細、等 zawa 回 yes 才寫 prod)。select 預設 prod。
 - `income_ana`:火鍋店營收與人力成本分析。已停用:zawa 不再使用,外送平台與損益分析改在 hr 記帳。
 - `stocktake`:店員手機盤點庫存與採購建議信。近期:品項供應商單選、移除分類、目錄顯示最新盤點量(v1.4.2)、最小叫貨單位(v1.5.0)。
 - `innerDoc`:公司人事表單(試用期、離職、資遣、招募)的 Markdown 原始檔與 PDF 轉出,改 md 再轉檔。
-- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:收斂為單一 clone(`~/orca/projects/repoManager`,舊路徑為 symlink,每天自動快轉)、新增 ops agent(只透過 ssh 在遠端提權維運,本機禁提權)、/pipeline v2、規則候選核准流程。
+- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:單一 clone(舊路徑為 symlink)、ops agent、名詞表改選配、heartbeat 先 rebase 再 push。
 - `food_delivery`:火鍋店外送平台定價(foodpanda vs Uber Eats 實收比較),用 Sheets API 把 Uber 建議價同步到 Google 試算表。近期:foodpanda 抽成改用 35% 計算、鍋底 Uber 價以 160 起整體平移。
 - `ai_session_export`:對話存檔匯出工具(fork 自 upstream),含 Kiro adapter 與遮罩,cron 每天增量匯出。
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
-- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:升級肉與加量定價、鯛魚改台灣鯛;待確認版面與 logo 向量。
-- `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫(Google 商家、FB、IG、LINE 的資料、素材與貼文草稿,AI 只產草稿)。近期:新增發布包流程,決定先不接發文 API(一週 0~2 篇,FB/IG 用 Meta Business Suite)。
-- `ansible`:遊戲服務 Ansible 部署。近期:v1.0.27 排除憑證檔與 dev/qa 變數;backstage、gameapi 的 migration 寫版本順序待修。
+- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出內用與外帶 PDF/PNG。近期:外帶單、台灣鯛魚與鱸魚毛利定價(docs/costs.md);待辦:產地標示對照食藥署、logo 向量。
+- `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:聖誕活動(12/19~12/27)LINE 集點卡加倍、發布包流程、logo 不可改、缺資訊先問 zawa。
+- `ansible`:遊戲服務 Ansible 部署。近期:v1.0.28 backstage 部署排除 Google 憑證檔;backstage、gameapi 的 migration 寫版本順序待修。
 - `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:/Game/Rtp 與 /Host/SignIn 掛 Inner 白名單(v1.4.33、v1.4.34)、NLog 全面修待確認。
 - `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。
 

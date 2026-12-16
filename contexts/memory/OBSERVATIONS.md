@@ -82,7 +82,7 @@ Date: 2026-11-25
 
 🟡 Medium: [決策] 採用 improve-codebase-architecture 改寫版(來源 mattpocock/skills,MIT),放全域 `~/.kiro/skills/improve-codebase-architecture/`:orchestrator 派 planner 掃描並寫 Markdown 報告到 repo 的 `tmp/`,zawa 挑一項後追問、必要時 design it twice,決策清楚再交給 /pipeline 實作,本身不改程式碼。不建 GLOSSARY.md 與 docs/adr/,用語與否決理由記進該 repo 的 docs/。同批評估過 diagnosing-bugs,暫不做,先驗證新 pipeline。
 
-🟡 Medium: [決策] 每個 repo 必備 `docs/glossary.md`(名詞表),取代先前「不建 GLOSSARY.md」的做法。格式比 mattpocock 多「程式名稱」欄,內容可先放空。寫入規則:zawa 講明或確認的直接寫,AI 從程式推出的標「(待確認)」,用語衝突時當場問 zawa 並記進「曾經混用」。範本在 `templates/docs/glossary.md`,pipeline、improve-codebase-architecture、create-repo、check-repo、close-session 都依它運作。
+🟡 Medium: [決策] 名詞表為選配,只記 zawa 定案過的用語(同詞兩義、兩詞同義、改名),欄位多「程式名稱」,衝突記進「曾經混用」,範本在 `templates/docs/glossary.md`。取代 11/25「每個 repo 必備、AI 推定義標待確認」。AI 從程式推的定義容易誤導 zawa。新 repo 不預建,既有名詞表保留不刪。
 
 🟡 Medium: [決策] close session 新增第 4 步「清理暫存」(`docs/repo-standard.md` §3):本 session 由 AI 建立、工作已完成的 `tmp/` 檔(plan-*、review-*、arch-*、log-*、下載的參考原文、.bak、下載暫存)直接刪;zawa 放的資料、舊 session 留下或來源不明、工作未完成的檔先問。只刪 `tmp/` 內的檔,逐檔刪,不用 `rm -rf`,空目錄用 `rmdir`,`tmp/` 本身保留。理由:zawa 已授權這類刪除,範圍以外仍依「破壞性動作先確認」。
 
@@ -107,7 +107,7 @@ Date: 2026-11-26
 🟡 Medium: [發現] ansible 的 DB migration 有共通缺陷:版本號在套件或 SQL 檢查前就寫入,SQL 缺檔時版本表仍記已套用。jp 與 gameapi server 已改成檢查通過後才寫版本;backstage、gameapi 的 migration 仍有同寫法,待修。jp 的 DB 密碼檔放 ~/.config/ansible,不進版控。
 🟡 Medium: [發現] gameapi 的 systemd 範本把 ASPNETCORE_ENVIRONMENT 寫死 Development,三個環境共用,所以 prod 也開 swagger 並回傳例外細節。決定全面移除 swagger。部署健康檢查要先改打 /Version,且 ansible 要比新 tag 先上。prod LB 與監控是否打 /swagger 要先問維運。
 🟡 Medium: [專案狀態] hr 首輪 /improve-codebase-architecture 掃出 9 項,v1.27.1 到 v1.27.9 完成:薪資前處理共用(排班預估與產薪同一段,不含離職結清、季獎金、12 月國定假日加倍)、台灣時間收進 lib/taipei-time.js、跳脫與金額格式收進 lib/format.js、LINE Pay 寫入失敗補償還原、core.js 與 4 個大檔拆子目錄。候選 7(工資上限規則兩份)觀望。
-🟡 Medium: [專案狀態] hr 記帳:LINE Pay 入帳日依結算單比對,規則是交易日後第 2 個銀行營業日(不是日曆 +2),併入自動扣手續費勾選框。v1.25.4 把類別欄改成選收入/支出,新增後保留方向、管道、日期,方便連續記帳。
+🟡 Medium: [決策] hr LINE Pay 記帳:入帳日為交易日後第 2 個銀行營業日(不是日曆 +2)。v1.32.2 起收入只記賣價,不再每天自動記手續費,改每月依發票記一筆(日期歸屬月 5 號、類別手續費、發票已收)。代價是月中銀行推估多出當月累計手續費。v1.25.4 類別欄選收入/支出,新增後保留方向、管道、日期。
 🟡 Medium: [偏好] zawa 看不懂用日期、編號指稱筆記的整理項目。需要他決定的事要寫成白話問題;合併重複筆記這類 AI 能自己決定的維護,直接做,不列合併清單。
 🟢 Low: [專案狀態] repoManager 的 heartbeat.py 超過 400 行,已拆成三個檔(各約 120~200 行),28 項測試通過。週三回顧現在同時讀 ~/orca/projects 與 ~/proj/my。
 🟢 Low: [發現] psapi-dotnet 的 GetHostGameInfo 快取 key 含 access_token,命中率低,且回應含玩家注單號卻允許中間層快取 60 秒。RD01-7178 的建議是拆兩段快取並改 private,待 zawa 確認。
@@ -123,7 +123,7 @@ Date: 2026-11-27
 🟡 Medium: [偏好] psapi-dotnet 是 zawa 單人專案:feature branch 做完、測試全綠、無衝突就直接合 master,不開 MR。只加 log 或只改文件這類 QA 不用測的變更不單獨打 tag,先寫 release note,下次發版併入;需要上 dev 驗證的才打 tag。已寫進 AGENTS.md。
 🟡 Medium: [偏好] psapi-dotnet 的 QA 由 QA 自己部署、自己驗,AI 只做到 dev 驗證,回報時不再把部署 QA 或 QA 驗證列成待辦。有特例時 zawa 自己處理。
 🟡 Medium: [決策] /pipeline 新增批次模式(`/pipeline 批次做 A、B、C`):開頭把所有待決事項合成一輪問完,之後不再互動;新待決事項就先擱著做下一項;大型高風險項單獨開 session;約 5 個中型任務換 session。起因:hr 一批任務被切成多個 session。
-🟡 Medium: [決策] hr 資料存取層採方案 A:mock 改用記憶體假 Supabase(lib/fake-supabase/),資料函式只留雲端寫法;真 RLS 測試另開題。共 8 批,已完成 1 到 4、7 批(線上到 v1.27.24),剩第 5 批(薪資表含 send-payslip)、第 6 批(收支)、第 8 批(刪 mock 分支)。遷移發現的線上落差列單不順手修。進度見 docs/issues/261126data-fake-client-batch*.md。
+🟡 Medium: [決策] hr 資料存取層採方案 A:mock 改用記憶體假 Supabase(lib/fake-supabase/),資料函式只留雲端寫法,真 RLS 測試另開題。遷移已完成(v1.32.3 薪資單、v1.32.6~v1.32.7 收支、獎懲、離職結清,mockStore 刪除,1329 測試全綠)。遷移中 12 處沒檢查 error 的寫入與 3 處線上行為改成報錯;線上落差列單不順手修。進度見 docs/issues/261126data-fake-client-batch*.md。
 🟡 Medium: [專案狀態] stocktake v1.3.0 到 v1.3.2:店長逐項設半單位與安全量,店員盤點時看不到安全量。只有店長與老闆有「採購」鍵,按下後依廠商彙整低於安全量的品項,經 Edge Function 與 Brevo 寄給多位收件者。不做 10 天自動換算,防重複寄送暫不做。
 🟢 Low: [決策] Supabase 存取權杖屬於帳號層級,同帳號的 hr 與 stocktake 可共用。zawa 自己把它複製進 stocktake 的 .env,AI 不自行讀別的 repo 的憑證,等 zawa 授權。Brevo 金鑰則每個專案各產一把,只由 zawa 貼進 Supabase Secrets。
 🟡 Medium: [決策] food_delivery 的 Uber 建議價目標是兩平台每單實收相同:Uber 價 = foodpanda 上架價 × 0.794(foodpanda 抽成 35%、Uber 33.5%,不含提袋費)。鍋底另加價,使最低價為 160,全部鍋底平移,保留價差。參數放 Google 試算表,抽成變動時改參數格即可。
@@ -187,7 +187,7 @@ Date: 2026-12-03
 
 Date: 2026-12-04
 
-🟡 Medium: [專案狀態] psapi-dotnet v1.4.34(未發版):NLog:Enabled 沒開,所以 ILogger 的 log 只進 docker logs。先把 3 個 filter 改用 NLog.LogManager.GetLogger 寫檔,並寫進 code-style 規範。全面修法要改 repo 與 ansible 兩份 NLog.config 並保留 Console,另案待確認。
+🟡 Medium: [專案狀態] psapi-dotnet NLog:`NLog:Enabled` 在 repo 與 ansible 設定都找不到,Program.cs 靠它決定是否 UseNLog,缺席時 ILogger 只進 docker stdout。v1.4.34 先把 3 個 filter 改用 NLog.LogManager.GetLogger 寫檔(寫進 code-style 規範),靜態 logger 的稽核 marker 不受影響。v1.5.4 已把 MEL 預設橋接到 NLog。
 🟡 Medium: [決策] psapi-dotnet RD01-7262:/Host/SignIn、ChangePassword 沒白名單也不驗 JWT。AI 建議先掛 Inner 白名單,zawa 偏向先請維運用 zgrep 查約 7 週 log 再決定,程式暫不動。維運請求寫在 tmp/ops-request-RD01-7262.md。查 log 時不要用 grep -v 排除含單引號或 select 的行,會誤濾。
 🟡 Medium: [約束] 維運交來的 log 壓縮檔曾兩次夾帶 SSH 私鑰(.pem)與 ssh_config。AI 不讀內容,解壓時排除,並提醒 zawa。zawa 說私鑰他自己處理,AI 不再追問。給維運的指引要寫明只附 log 與彙總,不附金鑰。
 🟡 Medium: [發現] 掃描時 aux 又把明文密碼印進輸出:ansible 的 inventories/environment.ini 與 psapi-dotnet 的測試設定檔 appsettings.test.json 都有明文密碼進版控。後者已開單待確認,前者建議開單。是否換密碼由 zawa 決定。
@@ -246,7 +246,6 @@ Date: 2026-12-09
 
 Date: 2026-12-10
 
-🟡 Medium: [決策] hr v1.32.2:LINE Pay 不再每天自動記手續費,收入只記賣價,入帳日仍順延 2 個銀行營業日。手續費改成每月依發票記一筆,日期記歸屬月 5 號、類別「手續費」、發票已收。取代 11/26「一律記兩筆」。代價是月中銀行推估會多出當月累計手續費。
 🟡 Medium: [發現] hr LINE Pay 手續費發票由兩家賣方各開一張,合計對的是撥款入帳月(不是交易月),次月 3 號左右就會收到。逐筆 2.31% 估算與發票每月差幾元,所以改以發票為準。12 月發票收到後,貼給 /ledger 記一筆。
 🔴 High: [經驗] 刪正式資料前列的待刪清單可能漏筆。hr 刪每日手續費時,清單漏了一筆 period_ym 為空的舊筆,是 code 刪後驗「剩餘應為 0」才發現。大量刪除流程要含刪後讀回驗證,不符就停下問 zawa,不自行擴大刪除範圍。
 🟡 Medium: [決策] hr Uber Eats 撥款比照 foodpanda 拆 3 筆:銷售額為收入,平台服務費與修正扣款為手續費類支出並綁定收入筆。服務費有發票,直接扣款的修正扣款不需發票。已寫進 /delivery-payout skill,第一份對帳摘要成為格式實例。
@@ -272,23 +271,17 @@ Date: 2026-12-11
 🟡 Medium: [專案狀態] psapi-dotnet v1.4.32.3(BU00QA-5169):換網域 Telegram 通知,V1 首行標成功或失敗,V2 failed 改列 host_id,API 的 error_list 不動。TelegramNotification 失敗重送 3 次(2、5、10 秒),單次逾時 10 秒,最終失敗寫 `TG-NOTIFY-FAILED`。通知 400 的成因未證實,Lambda 不在此 repo。
 🟢 Low: [待辦] psapi-dotnet:`TG-NOTIFY-FAILED` 要補進 master 的 AGENTS.md 稽核標記表。hotfix v1.4.32.3 不合回 master,所以同一修正要另在 master 併入並寫進 v1.4.35 條目。
 🟡 Medium: [專案狀態] debDB 新 workspace Debezium:要把 Debezium 裝在高雄正式 DB 同機,照維運文件分 A 到 E 五段。重啟 MySQL 開 TLS、維運交 AWS 金鑰、網管開防火牆都要等人,先只做唯讀檢查並備好設定檔不啟動。文件的 server id 5702 自相矛盾,動手前要先查衝突。
-🟡 Medium: [規劃] Debezium 安裝的機密處理(提議,zawa 尚未回覆):不用文件的 BY RANDOM PASSWORD,避免密碼印進 session。改在主機端產生密碼,寫入權限 600 的 secrets/db.env。SSH 用 ssh-copy-id,MySQL 用 mysql_config_editor login-path,AI 看不到密碼。
-🟡 Medium: [專案狀態] hr v1.32.3 完成假 Supabase 第 5 批的薪資單部分:產生、鎖定、寄出、重寄、試寄改走假 client,離職結清平均工資刪 mock 分支。9 處沒檢查 error 的寫入改成拋錯,寄送錯誤改中文。離職結清其餘與獎懲留到下一批,第 6、8 批未做。
+🟡 Medium: [決策] Debezium 機密處理:不用文件的 BY RANDOM PASSWORD,密碼在主機端隨機產生、寫入 600 權限檔,AI 與 zawa 都看不到。root 密碼沒人知道,不重設 root,重啟時用 init_file 建臨時管理帳號;重啟後移除 init_file 並刪 SQL 檔,帳號與密碼檔等 Debezium 驗證完再刪。SSH 用 ssh-copy-id,MySQL 用 mysql_config_editor login-path。
 🟡 Medium: [決策] hr v1.32.4:員工月中換店,新店產薪會以 (employee_id, period_ym) upsert 蓋掉原店已鎖定的薪資單。決定用「擋」不改唯一鍵:一人一月只該一張,改每店一張會重複扣勞健保、勞退、所得稅。略過別店已鎖定的員工,預覽與 CSV 同步排除並提示。草稿照舊搬到新店,離職結算不排除。
 🔴 High: [經驗] 多步寫入沒有交易時,先寫內容,最後才改狀態旗標。hr 審查發現 confirmPayroll 先改本期狀態再改薪資單,後者失敗會顯示已鎖定、單卻是草稿,按鈕全灰且一鍵寄出寄 0 封,畫面救不回來。已對調順序並補失敗後可重按的測試(待發 v1.32.5)。
 🟡 Medium: [待辦] hr 審查發現但不在這版修:send-payslip Edge Function 的 console.error 會把收件人 email 寫進 log,zawa 同意另開單改記薪資單 id。月中換店前的出勤仍標原店,新店產薪可能漏算,尚未驗證。
 🟡 Medium: [發現] psapi-dotnet 簽章規劃:SetHostDomainV2 的商戶在 body(最多 50 家),GenerateToken 不讀 host_id,依「query 沒 host_id 就不驗章」都會繞過。planner 建議 V2 這次不驗(52 變 51 支),GenerateToken 照掛並記已知缺口。zawa 回覆未見。另開單 [261209]psx1-logout-hits-auth(PSX1/Logout 實際打到 auth),待確認。
-
-Date: 2026-12-15
-
-🟡 Medium: [決策] 名詞表改為選配,只記 zawa 定案過的用語(同一詞兩義、兩詞同義、或改名)。取代先前「每個 repo 必備名詞表、AI 推定義標(待確認)」的做法。理由:AI 從程式推出的新詞定義容易誤導 zawa,用下來真正有用的只有定案紀錄。新 repo 不預建 docs/glossary.md,既有 repo 的名詞表與條目保留不刪。
 
 Date: 2026-12-14
 
 🟡 Medium: [決策] repoManager 新增 ops agent:只透過 ssh 在遠端用 sudo,本機開頭或串接的 sudo 都擋,不放進信任清單,每次派出要 zawa 核准,已納入 sync-kiro 備份。起因是沒有 sudo 時高雄 DB 主機的維運做不下去。
 🟡 Medium: [發現] ops 派出後仍被 orchestrator 的 `*sudo *` 規則擋下,證實 subagent 同時受父層規則約束。orchestrator 該條改成 `sudo *`(只擋開頭)後,ops 的遠端 sudo 才放行。code 的 commit 訊息含「sudo 」字樣也會被擋。
 🟡 Medium: [專案狀態] debDB 的 Debezium:高雄 DB 的 MySQL 跑在 docker 容器,有 50 多條外部連線。第 2、3 步已完成(重啟停機約 29 秒,開 TLS、binlog ROW、server_id 1025、保留 7 天),4-1、4-2 已查完。接下來等維運確認欄位、交付 AWS 金鑰,以及網管開防火牆,才能做 4-3。
-🟡 Medium: [決策] Debezium:root 密碼沒人知道,不重設 root。重啟時用 init_file 建臨時管理帳號,密碼在主機隨機產生並寫入 600 權限檔,AI 與 zawa 都看不到。重啟後移除 init_file 並刪 SQL 檔,帳號與密碼檔等 Debezium 驗證完再刪。
 🔴 High: [經驗] 對正式主機改設定的 script 要先預演,並把預期改動行數當檢查。這次預演期望 4/4、實得 2/2,抓到 sed 漏掉行尾註解。失敗還原路徑要連密碼檔與臨時帳號一起清,不能只還原設定檔。
 🟡 Medium: [偏好] zawa 授權 ops 用 sudo 後,希望 AI 直接執行,不要把指令丟回給他手動跑。但重啟會中斷 50 多條外部連線,AI 仍先列出連線來源,等他回「可以」才動手。
 🟡 Medium: [專案狀態] psapi-dotnet v1.4.35(BU00QA-5178)補強 PromotionSpin 參數檢查:活動已結束回 7、玩家不存在回 1、金額超過 120,000,000,000 cent 回 15、ID 超過 64 字回 7、同 txn_id 內容不同回 12(完全相同的重送仍回原 grant)。已合 master 並打 tag,dev 13 項驗證通過,Jira 已回覆。
@@ -311,7 +304,6 @@ Date: 2026-12-15
 🟡 Medium: [偏好] zawa 不要 AI 加規格書沒寫的東西。AI 建議 EventStatus 回傳 risk_ratio,zawa 回「文件沒有寫吧?」,AI 改成不做。規劃時只做規格明載的項目,自己的建議要標明是建議。
 🟡 Medium: [決策] psapi-dotnet Integration 測試去掉寫死 DB 帳密:連線字串只讀環境變數 ConnectionStrings__SlotGame,缺設定時用 [IntegrationFact] 跳過,API 位址可用 IntegrationTest__* 覆寫。zawa 決定 dev 密碼不換、不改寫 git 歷史,只去除版控內的資訊。
 🟡 Medium: [經驗] 派 aux 盤點寫死帳密時,第一次 grep 又把含密碼的整行印進輸出(這次是 psapi-dotnet)。prompt 要寫明只列檔名與行號、不印行內容,或先遮罩再輸出。清除後用暫存雜湊或 grep -F 比對確認 0 命中,暫存檔用 shred 刪。
-🟡 Medium: [專案狀態] hr v1.32.6、v1.32.7:收支、獎懲、離職結清改走假 Supabase,mockStore 刪除,假表自存資料。線上有 3 處改成報錯:刪類別前的引用計數、復職刪快照、離職結清特休只略過「尚未達給假年資」。1329 測試全綠。
 🟡 Medium: [偏好] zawa 嫌 hr 假 Supabase 遷移「連改好幾次」,要求一次做完。同類遷移合併成一次 /pipeline,分版本依序上線,不要一批一批問。
 🟡 Medium: [專案狀態] hr v1.32.8:離職結清寫入順序改成 特休結清、快照、刪未來排班與排休、員工停用、稽核。前四步失敗時員工仍在職,可直接重按。最後稽核失敗無法重按,zawa 已接受。
 🟡 Medium: [決策] hr 的 /ledger skill 搬到 hr_db(first workspace),因 hr_db 的 AGENTS.md 較小。算日期仍 import hr 的 bank-days.js、owner-advance.js,記帳前先 fetch,hr 落後且依賴檔有變就停下。hr_db 例外允許 /ledger 寫 prod,仍先列明細等 yes。每天開新 session、用 code agent。
@@ -326,7 +318,6 @@ Date: 2026-12-16
 🟡 Medium: [專案狀態] psapi-dotnet log-newline-injection:NLog.config 以 safeMessage 變數(兩層 ${replace})把 LF、CR 換成可見的 \n、\r,exception target 不包。內建 replace-newlines 處理不了單獨 CR。ansible 同步改。HostApi 熔斷等 6 處刻意多行 log 會變單行。分支未合 master,dev 未驗。
 🟡 Medium: [決策] psapi-dotnet #6999:PSX 啟動 log 的 final_download_url 把 query 整段換成 `?<redacted len=N>`。入站 /launch 的 access_token 維持不遮(沿用 11/24 政策)。只改 log 原本不單獨打 tag,這次因 prod 可能持續寫出玩家憑證而例外,打 v1.5.5。
 🟢 Low: [經驗] 判斷版號有沒有被用掉,要 `git fetch --tags` 看實際 tag。release note 的「v1.5.5(尚未 tag)」條目不算佔用。zawa 記得 v1.5.5 用過,查證後發現只有條目、沒有 tag。
-🟢 Low: [發現] psapi-dotnet 的 `NLog:Enabled` 在 repo 與 ansible 設定都找不到,Program.cs 靠它決定是否 UseNLog。缺席時 ILogger 只進 docker stdout,靜態 logger 的稽核 marker 不受影響。v1.5.4 已把 MEL 預設橋接到 NLog。
 🟡 Medium: [專案狀態] psbackstage_v2(後台 PHP)安全修復分 A 全域預設登入 middleware、B 三支入口(game_history、recreate_connection、2fa/reset)、C ResourceController 等 SQL 綁定(單檔約 2.4 萬行)。A 上線先關入口,C 修完前不重開、不換 token。從 v1.3.97.1 開 hotfix/v1.3.97.2 讓 BR2 也有修。
 🟡 Medium: [偏好] psbackstage_v2:zawa 以為文件的「順序 1」是 A、B、C 三項,AI 卻把 C 排到下一輪,被糾正。文件已定優先順序和範圍時,AI 照文件,不自行縮減。要提前或延後某項,標明是建議。
 🟡 Medium: [決策] hr_db /ledger 算 LINE Pay 入帳日與代墊撥還日前,先 fetch hr。本機落後且 bank-days、holidays、date-str、format 等相依檔有變,就停下請 zawa 先在 hr pull。fetch 失敗只提醒、照用本機。不自動 pull,因為 hr 可能有改一半的程式。
