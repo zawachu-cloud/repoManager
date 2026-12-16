@@ -319,3 +319,22 @@ Date: 2026-12-15
 🟡 Medium: [偏好] hr /ledger 日期:zawa 貼的收入日期若對不上今天或晚於今天,AI 先問,不當作今天。他會直接打要記帳的日期。zawa 曾一度說別問,後來發現是自己打錯又改回要問。
 🟢 Low: [專案狀態] hr_db 已 onboard orca:dev 已停用,只收 .env.prod 到 ~/.config/hr_db,setup hook 已生效。來源 repo 的舊 .env.dev 與 .bak 備份要不要刪,zawa 尚未回覆。
 🟡 Medium: [決策] repoManager 收斂為單一 clone `~/orca/projects/repoManager`,`~/proj/my/repoManager` 改為指向它的 symlink,舊 clone 移到 `~/.cache/repoManager-old-clone-261215`。主 clone 靠 `scripts/self-update.sh`(cron 每天、close-session 呼叫)用 ff-only 跟上 main。steering symlink 與 crontab 已改指新路徑。
+
+Date: 2026-12-16
+
+🟡 Medium: [專案狀態] psapi-dotnet BU00QA-5162:SignIn 寫 host_error_log 時傳成內部 host_id(應傳商戶代碼),查不到商戶就靜默不寫。ChangePassword 的 err_descr 為 null,撞 NOT NULL 而回 500。修在 master,cherry-pick 到 hotfix v1.4.32.5。err_descr 寫 `signin member=<id>: <描述>`,存入前 null 轉空字串。
+🟡 Medium: [專案狀態] psapi-dotnet log-newline-injection:NLog.config 以 safeMessage 變數(兩層 ${replace})把 LF、CR 換成可見的 \n、\r,exception target 不包。內建 replace-newlines 處理不了單獨 CR。ansible 同步改。HostApi 熔斷等 6 處刻意多行 log 會變單行。分支未合 master,dev 未驗。
+🟡 Medium: [決策] psapi-dotnet #6999:PSX 啟動 log 的 final_download_url 把 query 整段換成 `?<redacted len=N>`。入站 /launch 的 access_token 維持不遮(沿用 11/24 政策)。只改 log 原本不單獨打 tag,這次因 prod 可能持續寫出玩家憑證而例外,打 v1.5.5。
+🟢 Low: [經驗] 判斷版號有沒有被用掉,要 `git fetch --tags` 看實際 tag。release note 的「v1.5.5(尚未 tag)」條目不算佔用。zawa 記得 v1.5.5 用過,查證後發現只有條目、沒有 tag。
+🟢 Low: [發現] psapi-dotnet 的 `NLog:Enabled` 在 repo 與 ansible 設定都找不到,Program.cs 靠它決定是否 UseNLog。缺席時 ILogger 只進 docker stdout,靜態 logger 的稽核 marker 不受影響。v1.5.4 已把 MEL 預設橋接到 NLog。
+🟡 Medium: [專案狀態] psbackstage_v2(後台 PHP)安全修復分 A 全域預設登入 middleware、B 三支入口(game_history、recreate_connection、2fa/reset)、C ResourceController 等 SQL 綁定(單檔約 2.4 萬行)。A 上線先關入口,C 修完前不重開、不換 token。從 v1.3.97.1 開 hotfix/v1.3.97.2 讓 BR2 也有修。
+🟡 Medium: [偏好] psbackstage_v2:zawa 以為文件的「順序 1」是 A、B、C 三項,AI 卻把 C 排到下一輪,被糾正。文件已定優先順序和範圍時,AI 照文件,不自行縮減。要提前或延後某項,標明是建議。
+🟡 Medium: [決策] hr_db /ledger 算 LINE Pay 入帳日與代墊撥還日前,先 fetch hr。本機落後且 bank-days、holidays、date-str、format 等相依檔有變,就停下請 zawa 先在 hr pull。fetch 失敗只提醒、照用本機。不自動 pull,因為 hr 可能有改一半的程式。
+🟡 Medium: [經驗] 每日記帳換 repo 只省 AGENTS.md 約 2k token/輪。影響更大的是每天開新 session(對話越長,每輪重送越多)和用 sonnet 的 code agent,不用 opus。評估省 token 時先看 session 用法,不只看 repo 大小。
+🟡 Medium: [決策] store-menu 毛利定義為 (售價 − 食材進貨成本) ÷ 售價,不含損耗、湯底、人力,目標 60%。成本寫進 docs/costs.md(好運通 2026.11.10 報價)。台灣鱸魚 140g 賣 149(約 67%),台灣鯛改名台灣鯛魚。蝦子、蛤蜊待補。報價單沒寫鱸魚產地,印「台灣」前要先向廠商確認。
+🟡 Medium: [偏好] store-menu:zawa 為了同一份菜單內的價格差異化,讓鱸魚比台灣鯛貴。已定價的台灣鯛魚(99 元,毛利約 52%)不為湊 60% 而調價,魷魚、扇貝也低於 60% 同樣不動,只把毛利現況記進文件。
+🟡 Medium: [專案狀態] ai_mkt 聖誕活動(12/19~12/27):LINE 集點卡內用每滿 200 元集 2 點,外送不適用,領卡送的 1 點不加倍。LINE 群發 12/17~18 發 1 則。集點卡 12 點換 2 份豬牛羊三選一加 2 份牛五花,AI 先前講錯由 zawa 糾正。
+🟡 Medium: [約束] ai_mkt 品牌:加盟店 logo 不能改。黑字版 logo 沒有原始檔,節日活動先用紅底風格加節日裝飾,裝飾不疊在 logo 上,等總部給原始檔才用粉紅慶祝風。價格以 store-menu 的 menu.yaml 為準,這個 repo 不存價格。
+🟡 Medium: [偏好] ai_mkt:zawa 開場就要求缺資訊要問他、不要猜。店家資料(地址、營業時間、連結)、集點卡規則 AI 都先列問題,不自己補常見做法。發布包的 API 重新評估條件:每週超過 3 篇、需固定時間自動發文、手動貼文成負擔。
+🟡 Medium: [發現] debDB 高雄 DB 主機唯讀檢查:VM 8G、可用約 2.5G 且已用 swap,低於 Debezium 文件要求的 4G。沒裝 docker compose plugin,ubuntu 不在 docker 群組。MySQL 在容器跑約 77 天,另有 33061 與用途不明的 5678 轉發。要先調降 mem_limit 或加記憶體。
+🟡 Medium: [決策] repoManager heartbeat commit 後先 fetch 再 rebase 到上游才 push。OBSERVATIONS.md 設 merge=union,兩邊在檔尾追加都保留。其他檔衝突就 rebase --abort,不 push 也不 force。有已追蹤的未 commit 變更則略過。log 另寫 ~/.local/share/ai-heartbeat/heartbeat.log。
