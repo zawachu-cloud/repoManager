@@ -329,3 +329,21 @@ Date: 2026-12-16
 🟡 Medium: [偏好] ai_mkt:zawa 開場就要求缺資訊要問他、不要猜。店家資料(地址、營業時間、連結)、集點卡規則 AI 都先列問題,不自己補常見做法。發布包的 API 重新評估條件:每週超過 3 篇、需固定時間自動發文、手動貼文成負擔。
 🟡 Medium: [發現] debDB 高雄 DB 主機唯讀檢查:VM 8G、可用約 2.5G 且已用 swap,低於 Debezium 文件要求的 4G。沒裝 docker compose plugin,ubuntu 不在 docker 群組。MySQL 在容器跑約 77 天,另有 33061 與用途不明的 5678 轉發。要先調降 mem_limit 或加記憶體。
 🟡 Medium: [決策] repoManager heartbeat commit 後先 fetch 再 rebase 到上游才 push。OBSERVATIONS.md 設 merge=union,兩邊在檔尾追加都保留。其他檔衝突就 rebase --abort,不 push 也不 force。有已追蹤的未 commit 變更則略過。log 另寫 ~/.local/share/ai-heartbeat/heartbeat.log。
+
+Date: 2026-12-17
+
+🟡 Medium: [專案狀態] hr v1.32.9:產薪流程集中到 openPayrollPeriod(lib/data/payroll/period*),按鈕規則表放 admin/js/index-period-view.js 純函式。design-it-twice 選 B 版(每個動作一個函式),不選 A 版(run('動作') 字串、資料層反呼叫頁面)。使用者看得到的改變:載入中與開期失敗時四顆按鈕停用,試寄改走正式附件組裝。
+🟡 Medium: [經驗] hr 產薪頁沒有 DOM 測試,審查靠逐行對照舊版,抓到「換月份載入失敗時 P 仍是上期,按確認鎖定會鎖錯月份」。重構有狀態的頁面物件時,載入前與載入失敗要先清空舊物件並停用動作。
+🟡 Medium: [決策] hr v1.32.10(fn v1.15.7):5 支 Edge Function 的業務段收成單一來源 frontend/lib/edge-handlers/,sync:edge 複製到 _shared,index.ts 只留 Deno 外殼,mock 與正式共用同份程式。這台機器沒有 deno,只能靠部署後 401 冒煙與 zawa 實測。
+🟡 Medium: [決策] hr v1.32.11(fn v1.15.8)信件 HTML 跳脫:本機 Node v20 無法 import .ts,不升級 Node(會動到所有專案環境),改把組信件函式搬成 frontend/lib/payslip-mail-html.js 走 sync:edge。要測的邏輯寫成 JS,.ts 只留外殼。該 repo 的 /pipeline 有例行部署授權,測試全綠後自動合 main 並部署。
+🟡 Medium: [專案狀態] hr_db 只有 prod,dev 已不存在,文件的 dev 說法已移除。寫入規則:寫前說明改什麼與影響哪些列,破壞性動作先確認;DDL 或多列異動放 begin/commit,先 select 確認範圍,寫完讀回核對。docs/schema.md 改從 prod 產生(0054 版,35 張表)。
+🟡 Medium: [決策] hr_db 每日備份:/ledger、/delivery-payout 寫入成功後跑 scripts/backup-prod.sh,pg_dump 直送 age 加密到 hr_db 主 repo 的 dumps/,只留一份、不進 git,新檔解密驗證通過才覆蓋舊檔。已實際還原到暫時庫比對,資料一致。DB 免費方案上限 500MB,現約 16MB,只監看,超過 400MB 才提醒。
+🟡 Medium: [偏好] zawa 說 hr 的 R2 雲端備份(ENABLE_DB_BACKUP 是否啟用)不用再追蹤,AI 不要再提醒。備份檔與 age 金鑰都在這台電腦,電腦壞了會一起沒,這個限制已告知。
+🟡 Medium: [偏好] hr_db /ledger 簡寫:現=cash、信=creditcard(spend_date 當日、不填 sale_date)、line=linepay、「支 名稱 N」=現金支出且發票 pending。zawa 要求寫進 AGENTS.md,之後不再問「信」是什麼。
+🟡 Medium: [發現] hr time_punches 的防修改 trigger 早已被 migration 0040 移除(10/29 老闆決定打卡可直接編輯與刪除,只留 audit_logs),hr_db 文件卻仍寫 append-only。文件與 migration 對不上時,以實查 prod 為準。
+🔴 High: [偏好] 回覆語言又漂成英文:12/16 至 12/17 的 psapi-dotnet、hr_db 長 session 再犯,zawa 兩度問「USER.md 有說用中文嗎」。派 subagent 收到通知後的下一則最容易變英文,每則回覆送出前都要檢查是繁體中文。
+🟡 Medium: [專案狀態] psapi-dotnet v1.5.8:Telegram 通知改走具名 HttpClient Telegram,共用 OutboundCertValidation(C-13,仍 report-only,AllowInvalidCertificates 維持 true),移除全域憑證放行與 TLS1.1。新版啟動後尚無實際通知,Lambda 憑證是否合格要看第一次 OUTBOUND-TLS-CERT-INVALID client=Telegram。
+🟡 Medium: [決策] psapi-dotnet v1.5.9:Telegram 送出鎖由全域改依通道各一把,頻率限制是依通道或全域未經確認。上線後看 [SendTG] Warn 與 TG-NOTIFY-FAILED,變多就退回全域鎖或錢包告警獨立路徑。佇列上限會丟告警,需維運同意,這次不做。
+🟡 Medium: [決策] food_delivery:zawa 決定不參加 Uber Eats 一月滿額折。理由:利潤主要來自內用,外送只為行銷,現場忙會關外送,多外送單只會搶內場人力。AI 先以打知名度建議參加,被這個營運限制推翻。原則已寫進 AGENTS.md「經營定位」。評估外送活動前先問店內人手。
+🟢 Low: [發現] food_delivery:Uber 報表顯示新店第一年(2026-12 起)實際抽成約 15%,合約為 33.5%,定價仍照 33.5% 算,2027-12 恢復前依報表重算。取消單 #605F5 金額欄仍有值、付款日空白,下次撥款留意。
+🟢 Low: [經驗] psapi-dotnet RD01-6856 驗收:dev nginx log 顯示遊戲紀錄前台只打 /Feed/GameHistoryInner,V1 14 天 0 筆,查呼叫來源就能驗。ops 誤在遠端與本機 /tmp 留檔,rm 被規則擋下沒刪成。派 ops 要寫明只准寫 tmp/。
