@@ -347,3 +347,21 @@ Date: 2026-12-17
 🟡 Medium: [決策] food_delivery:zawa 決定不參加 Uber Eats 一月滿額折。理由:利潤主要來自內用,外送只為行銷,現場忙會關外送,多外送單只會搶內場人力。AI 先以打知名度建議參加,被這個營運限制推翻。原則已寫進 AGENTS.md「經營定位」。評估外送活動前先問店內人手。
 🟢 Low: [發現] food_delivery:Uber 報表顯示新店第一年(2026-12 起)實際抽成約 15%,合約為 33.5%,定價仍照 33.5% 算,2027-12 恢復前依報表重算。取消單 #605F5 金額欄仍有值、付款日空白,下次撥款留意。
 🟢 Low: [經驗] psapi-dotnet RD01-6856 驗收:dev nginx log 顯示遊戲紀錄前台只打 /Feed/GameHistoryInner,V1 14 天 0 筆,查呼叫來源就能驗。ops 誤在遠端與本機 /tmp 留檔,rm 被規則擋下沒刪成。派 ops 要寫明只准寫 tmp/。
+
+Date: 2026-12-18
+
+🟡 Medium: [專案狀態] psapi-dotnet v1.6.0(BU00QA-5174):PromotionSpin 的 CreateEvent、Grant 新增遊戲支援檢查,不支援回 17 kGameNotSupported。依據是 slot-game.host_game 新欄位 promotion_spin(預設 0)。CreateEvent 任一筆啟用且為 1 即支援,Grant 看該 subgame 那一筆,查無列維持回 7。
+🟡 Medium: [決策] psapi-dotnet:zawa 否決 appsettings 清單方案,指定支援清單放 DB 欄位。改 DB 的修正不走 hotfix,版號升 minor(v1.6.0)。部署後由維運 UPDATE 開啟支援遊戲,責任在維運。新增的 host_game 列預設也是 0,release note 要寫明。
+🟢 Low: [發現] psapi-dotnet v1.6.0 migration 改用 information_schema 判斷再 PREPARE 的重跑安全寫法(既有 migration 都是直接 ALTER)。本機只有 MariaDB 10.11,MySQL 5.7/8 要等 dev 部署才驗得到。5.7 加欄位會重建 host_game,建議離峰部署。
+🟡 Medium: [專案狀態] psapi-dotnet v1.6.0.1(BU00QA-5217):QA 換網域通知沒進 BU-推播測試群,原因是程式寫死單一通知服務網址、通道別名寫死,各環境共用。改成 Telegram:DomainChangeChannel、WalletAlertChannel 設定,dev/QA 填 bu01,prod 與缺 key 退回原值,ansible 三份 appsettings 同步。dev 驗證通過,Jira 回覆待 zawa 確認。
+🟡 Medium: [偏好] psapi-dotnet 5217:AI 把錢包告警同樣共用通道的問題列成待辦,zawa 回「一起處理」。同一根因的相鄰問題,zawa 傾向同一版修掉,不另記待辦。
+🟡 Medium: [決策] psapi-dotnet:master 停在最新 tag 且無新 commit 時,在 feature branch 修好後 fast-forward 合進 master,於 master 打 lightweight tag(v1.6.0.1),不開 hotfix branch、不 cherry-pick。換網域 API 會真的改商戶網域,dev 驗證不呼叫,交 QA 驗。
+🟢 Low: [經驗] code 為驗 migration 開了臨時 mysqld,pkill、rm、shutdown 都被權限規則擋下,背景程序與 /tmp 資料目錄留著。派 code 做臨時 DB 驗證前要先規劃收掉的方式,否則得請 zawa 手動清。
+🟡 Medium: [專案狀態] lamda-stage-Seoul:新 repo,記錄 stage(Seoul) Telegram Lambda 的通道別名對照(別名、chat id、群組名)。bu01、bu02 共用同一個群組 BU-推播測試群。AGENTS.md 與 docs/lambda-map.md 已建,尚無 remote,zawa 之後會補群組名。
+🟡 Medium: [發現] lamda-stage-Seoul 的來源截圖完整露出 Telegram bot token,AI 沒抄進 repo,已建議 zawa 到 BotFather 重產,尚未回覆。aux 另把一列 chat id 印進輸出(單獨無法發訊息)。key oo01_host data_monitoring 疑似含空格,待 zawa 確認。
+🟡 Medium: [決策] ansible v1.0.29:backstage 部署呼叫 /recreate_connection 帶 X-Recreate-Token。dev/qa 的值放 group_vars(進 git,與 DB 密碼同處),prod 範本留空,pre_tasks 沒填就停下並提示向 RD 取得。assert 不加 no_log,否則維運看不到提示。dev 實跑與空值驗證都通過。
+🟡 Medium: [決策] psapi-dotnet 的 Integration Service API 規格書放同一個 repo 的 spec/integration-api/,不另開 repo。原始檔用純 HTML 依章節拆檔,以 Google HTML 匯出當底稿,weasyprint 輸出 PDF,用整頁背景圖還原浮水印,PDF 不進 git。ENG 2.31、CHS 2.30,兩份升 2.32 並納入 RD01-7171。
+🟡 Medium: [發現] Google 文件匯出的 Markdown 有損:巢狀子表被攤平、JSON 換行消失、內部連結斷、流程圖缺。GameAPI.csproj 用 Web SDK,spec/ 下的 json 會進 publish,要在 csproj 與 .dockerignore 排除。
+🟢 Low: [經驗] PDF 表格的文字層會被打亂,判斷欄位有沒有要看 pdftoppm 渲染圖。planner 讀文字層誤判 CHS 缺 sn,zawa 糾正後,aux 對照渲染圖才證實 CHS 本來就有。zawa 對自己文件的說法與 AI 發現衝突時,先查證據再回。
+🟡 Medium: [專案狀態] hr 第四輪 /improve-codebase-architecture(zawa 只要最重要一項):產薪前處理收成單一入口 preparePayrollInputs(mode 分 payroll、estimate、termination),員工物件深凍結,改前先拍金額快照。design-it-twice 選 A 版並借 B 版配方表寫法,預覽加班分段重切等 3 題待 zawa 回覆。
+🟡 Medium: [發現] hr 產薪頁老闆核可全勤的勾選會存進 DB 但不重算草稿,勾完直接確認鎖定,薪資單可能少全勤獎金。readHours 改時薪者時數時整個換掉 attendance,預覽丟失加班分段與休息日加給(只影響畫面)。
