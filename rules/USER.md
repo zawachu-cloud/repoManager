@@ -34,7 +34,7 @@
 - `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:新增台灣鱸魚、魷魚改名刻花魷魚、成本與毛利文件 docs/costs.md;待確認版面、鱸魚產地與 logo 向量。
 - `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:聖誕活動(12/19~12/27)LINE 集點卡加倍、發布包流程、logo 不可改、缺資訊先問 zawa。
 - `ansible`:遊戲服務 Ansible 部署。近期:v1.0.29 backstage 部署呼叫 `/recreate_connection` 帶 `X-Recreate-Token`(prod 由維運向 RD 取得 token),一併打包 gameapi NLog.config log 換行過濾;backstage、gameapi 的 migration 寫版本順序待修。
-- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:Telegram 維運通知修正(v1.5.7 補進 BU00QA-5169 重送、v1.5.8 改具名 HttpClient、v1.5.9 依通道分鎖,通知服務頻率限制待觀察)。
+- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:Telegram 通知通道改依環境設定(v1.6.0.1,BU00QA-5217,dev/QA 改送 BU-推播測試群),PromotionSpin 不支援遊戲回 status 17(v1.6.0)。
 - `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。
 
 ## 工作偏好(已確認)
