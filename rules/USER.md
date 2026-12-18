@@ -31,7 +31,7 @@
 - `ai_session_export`:對話存檔匯出工具(fork 自 upstream),含 Kiro adapter 與遮罩,cron 每天增量匯出。
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
-- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:新增台灣鱸魚、海鮮改名(台灣鯛魚、刻花魷魚)、成本與毛利文件 docs/costs.md;待確認版面、鱸魚產地與 logo 向量。
+- `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:新增台灣鱸魚、魷魚改名刻花魷魚、成本與毛利文件 docs/costs.md;待確認版面、鱸魚產地與 logo 向量。
 - `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:聖誕活動(12/19~12/27)LINE 集點卡加倍、發布包流程、logo 不可改、缺資訊先問 zawa。
 - `ansible`:遊戲服務 Ansible 部署。近期:v1.0.29 backstage 部署呼叫 `/recreate_connection` 帶 `X-Recreate-Token`(prod 由維運向 RD 取得 token),一併打包 gameapi NLog.config log 換行過濾;backstage、gameapi 的 migration 寫版本順序待修。
 - `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:Telegram 維運通知修正(v1.5.7 補進 BU00QA-5169 重送、v1.5.8 改具名 HttpClient、v1.5.9 依通道分鎖,通知服務頻率限制待觀察)。
