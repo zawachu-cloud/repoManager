@@ -365,3 +365,20 @@ Date: 2026-12-18
 🟢 Low: [經驗] PDF 表格的文字層會被打亂,判斷欄位有沒有要看 pdftoppm 渲染圖。planner 讀文字層誤判 CHS 缺 sn,zawa 糾正後,aux 對照渲染圖才證實 CHS 本來就有。zawa 對自己文件的說法與 AI 發現衝突時,先查證據再回。
 🟡 Medium: [專案狀態] hr 第四輪 /improve-codebase-architecture(zawa 只要最重要一項):產薪前處理收成單一入口 preparePayrollInputs(mode 分 payroll、estimate、termination),員工物件深凍結,改前先拍金額快照。design-it-twice 選 A 版並借 B 版配方表寫法,預覽加班分段重切等 3 題待 zawa 回覆。
 🟡 Medium: [發現] hr 產薪頁老闆核可全勤的勾選會存進 DB 但不重算草稿,勾完直接確認鎖定,薪資單可能少全勤獎金。readHours 改時薪者時數時整個換掉 attendance,預覽丟失加班分段與休息日加給(只影響畫面)。
+
+Date: 2026-12-22
+
+🟡 Medium: [專案狀態] psapi-dotnet v1.6.0.2(BU00QA-5219):Telegram 通知網址不再落 log。Telegram HttpClient 加 RemoveAllLoggers,[SendTG] 例外訊息與憑證稽核 log 的 host 改寫 <notify-service>。已合 master 打 tag,Jira 已回覆。
+🟡 Medium: [決策] psapi-dotnet 5219:卡上建議調 appsettings 的 HttpClient 等級,但要改 ansible 3 份檔,還會關掉 HostApi、PsxLaunch 的 log。AI 改成只在程式內關 Telegram client,說明理由後 zawa 回 yes。
+🟡 Medium: [專案狀態] hr v1.32.13、v1.32.14:calcPayslip 從約 394 行拆成 payslip/ 五個子模組,時薪基準與日薪各只算一處,÷240 後備保留。另刪 rest-planner 無用的 nationalHolidays 參數。1500 項測試全過,兩版都不動 DB。
+🔴 High: [經驗] 純重構用快照測試:fixture 要在改前程式產生並寫死。事後把舊版放回重跑,確認 fixture 來源,再故意改壞兩處確認抓得到。補組合時 fixture 也由舊版產生。hr 拆 calcPayslip 的 58 組(補到 61 組)一次全過。
+🟡 Medium: [決策] hr v1.33.0(improve 候選 3,已實作審查,上線待做):收支寫入規則下沉到 DB。migration 0055 加 5 個 NOT VALID CHECK、guard trigger(違規回 23514,不自動改正)、audit trigger(SECURITY INVOKER),網頁停寫自己的稽核。VALIDATE 放部署步驟。處理 261207 稽核缺口。
+🔴 High: [經驗] 寫 trigger 或 plpgsql 時,文字掃描測試抓不到語法錯。hr 0055 用本機拋棄式 PG17 實例套全部 migration 跑 25 個冒煙案例,才抓到 IF 條件內寫 CASE 的錯。沒有 DB 測試時,先在拋棄式實例驗,再上 prod。
+🟡 Medium: [偏好] zawa 看不出 AI 建議的是哪個做法(hr 規則寫錯時「直接拒絕」或「自動改正」)。AI 改用具體例子加兩種結果對照表後,他回全部 yes。需他決定的取捨要附例子與對照,不只給抽象名稱。
+🟡 Medium: [決策] go-accounting-etl 改走 Athena(規劃,檔案放 doc/feature/,該 repo 用 doc/ 不是 docs/):讀寫都離開 MySQL,輸出用 Iceberg acc_* 表,Go 保留排程與 watermark 只換查詢,這輪只出規劃。缺的來源表寫文件請維運處理。
+🟡 Medium: [發現] go-accounting-etl Athena 規劃的限制:S3 的 CDC 資料 30 天後刪,repair 只能回補約 27 天,維度表初始載入也會消失。QA 沒有 CDC,cdc_ 開頭的表維運規定不能動。2m/3m 還要四張遊戲設定表。9 題待 zawa 回覆。
+🟡 Medium: [發現] zawa 以為 dev DB 到 AWS 是 master-slave,實際 AWS 端只有 S3 上的變更紀錄檔,用 Athena 查,延遲約 1~2 分鐘。AI 判斷它不能當 GameAPI 的 slave,只適合報表。線上讀取分流要走真 MySQL slave,另開專案。
+🟡 Medium: [專案狀態] debDB 的 Debezium 12-17 啟動,12-18 維運驗收通過(Athena 查到新增、修改、刪除三筆)。這台是高雄 dev DB(先前記成正式 DB 有誤)。臨時管理帳號保留,因為 root 密碼無人知道。zawa 決定之後 dev DB 的事都用 debDB repo。
+🟢 Low: [發現] Debezium 容器用 docker kill 停掉,Docker 視為手動停止,unless-stopped 不會重啟。測自動重啟要改用主機端 kill -9 模擬當機,才會自動拉起。
+🟡 Medium: [決策] AWS 金鑰交付:AI 與 ops 不開金鑰檔,經 stdin 傳到主機,依格式比對解析成權限 600 的 aws.env,輸出只印長度與格式。維運給的單行檔原格式不符,改寫解析後重跑。明文金鑰檔由 zawa 自己刪。
+🟢 Low: [發現] psapi-dotnet Admin/PromotionSpin/Cancel:只帶 event_id 會取消全活動並關閉活動主檔,加 member_id 只取消該玩家。只改 status=1 的紀錄,不動 remain_count。兩次 UPDATE 沒包交易,重複取消回成功。
