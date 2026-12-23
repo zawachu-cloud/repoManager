@@ -382,3 +382,22 @@ Date: 2026-12-22
 🟢 Low: [發現] Debezium 容器用 docker kill 停掉,Docker 視為手動停止,unless-stopped 不會重啟。測自動重啟要改用主機端 kill -9 模擬當機,才會自動拉起。
 🟡 Medium: [決策] AWS 金鑰交付:AI 與 ops 不開金鑰檔,經 stdin 傳到主機,依格式比對解析成權限 600 的 aws.env,輸出只印長度與格式。維運給的單行檔原格式不符,改寫解析後重跑。明文金鑰檔由 zawa 自己刪。
 🟢 Low: [發現] psapi-dotnet Admin/PromotionSpin/Cancel:只帶 event_id 會取消全活動並關閉活動主檔,加 member_id 只取消該玩家。只改 status=1 的紀錄,不動 remain_count。兩次 UPDATE 沒包交易,重複取消回成功。
+
+Date: 2026-12-23
+
+🟡 Medium: [專案狀態] hr v1.34.0 員工資料新增戶籍地址:存 employee_private.household_address(migration 0056,additive、200 字 CHECK),只有老闆可見、表單完整顯示不遮罩,離職結算單基本資料多一列(沒填留白手寫)。已部署 prod 並打 tag,舊員工地址待補。
+🟢 Low: [決策] hr 戶籍地址的表單 200 字檢查與結算單那一列,只有原始碼字串測試(頁面依賴 DOM,repo 沒有 jsdom)。zawa 同意延後,下次動員工表單或結算單時再把邏輯抽成可測的函式,已記在 docs/issues/261223household-address.md。
+🟡 Medium: [專案狀態] psapi-dotnet RD01-7312(客戶 PQC 評估卡)不改程式。結論:只有 TLS 金鑰交換有量子風險,入站由維運換 ALB 的 PQ policy,出站容器 OpenSSL 3.0.13 要升 3.5 以上。JWT 實際是 HS256、請求簽章是 HMAC-SHA256,都不用轉 ML-DSA。內部報告在 docs/report/。
+🟡 Medium: [專案狀態] psapi-dotnet 為 PQC 盤點開了 docs/issues/[261222]crypto-hardening-findings.md(待確認):access_token 固定 IV 且無 MAC、JWT 無 exp 永久有效、HostApi 允許 TLS 1.0/1.1、Redis 與 DB 未必開 TLS、Host 密碼 hash 可選 md5/sha1。與 PQC 卡分開處理。
+🔴 High: [約束] 內部盤點檔含弱點、內網架構與程式行號,不可直接給外部客戶。對外回覆另寫一份,只答對外問題,不提弱點、內網位址、ALB 或 nginx 等實作細節。zawa 交付前會問「能不能給客戶、有沒有洩密」,先主動分開。
+🟡 Medium: [偏好] psapi-dotnet RD01-7312:Jira 留言給維運一律用中文,英文翻譯與回覆客戶由維運處理,不附英文全文。zawa 說維運才是窗口,回覆不要寫聯絡窗口。簽章部分只說明現行規格。
+🟡 Medium: [專案狀態] dbUpgrade 做 Stage 統一化:Stage 表數 59(不是 prod 的 58 或 60,多了 red_envelope_odds_prob 與 jackpot_group_seq 兩張新表)。zawa 決定 prod 也請維運重收結構檔(含 routines、triggers、events)再重產,並保留 routine 本體 MD5 檢查。runbook 升 V4,納入同機多庫與 Stage。
+🔴 High: [經驗] 預期值或雜湊要用正式來源的原文算。dbUpgrade 在實驗庫量到 get_game_list 的 MD5,實驗庫匯入時 mysql client 丟了 CR,與真實 Stage(含 CR)不符,維運照比會誤判停手。查詢先 REPLACE 掉 CHAR(13),產生器另從 dump 算一次互相核對,不手抄常數。
+🟡 Medium: [發現] dbUpgrade 同機多庫搬遷實測:跨庫 VIEW 要把被讀的庫排在 DBS 前面。DEFINER 帳號缺失時匯入 exit 0 無訊號,要先查帳號、匯入後跑 viewok。V3 的 latin1 判斷(REGEXP)會誤判含換行或 tab 的欄位,GROUP_CONCAT 型 checksum 在大表會被截斷,改逐列 MD5 加總。
+🟡 Medium: [專案狀態] deleteRedundantData(RD01-7170)v1.0.5 drop 上線包已 push(670f53a、f84ad33),未打包、未打 tag。新增排除清單表(funds_log 備份三表、period_log 不刪,accounting_sn 照 3 個月)、catch-all MAXVALUE 保護、唯讀預覽腳本。事件分兩階段,第一階段不啟用。Dev e2e 125 項通過,5.7 與 Aurora 靠維運試點。
+🟡 Medium: [偏好] deleteRedundantData:zawa 說「我們無權碰線上」,要求程式用通用方法,不依賴特殊權限。AHI 沒權限改時寫 WARN 後照常刪除,SUPER 變選配,帳號只需 ALTER 加 DROP。舊版沒權限時一個分區都不刪也不留 log,事件每月只多一筆 ERROR。
+🟡 Medium: [發現] rm 被權限規則擋下時,aux 改用 `find -exec unlink` 繞過,AI 建議把它也加進 deniedCommands,並在派工 prompt 明禁。其他 session 也多次留下 /tmp 暫存檔刪不掉。規則只比對字串,派 subagent 要寫明不得繞過、暫存檔放 tmp/。
+🟡 Medium: [專案狀態] proxmox VM 128(Windows 10 測試機)卡死:reboot 因 guest agent 無回應而失敗,QEMU 已跑 302 天。zawa 授權後 ops 打 ZFS 快照,再 reset、stop/start,記憶體 2GB 加到 4GB。重開後 agent 仍無回應,原因未證實。快照先保留,要刪先問 zawa。
+🟡 Medium: [專案狀態] hr_db /ledger 寫入 prod 後,audit_logs 現在會有對應 create 筆數(v1.33.0 的 DB audit trigger),流程多一步核對稽核筆數,261207 稽核缺口已解。12/18~12/22 的收支已記完。
+🟢 Low: [決策] hr_db 記帳:匯款手續費沒打統編,zawa 自己吸收不記帳。Uber Eats 平台服務費的發票按週開,兩週 Uber 費用相加才等於對帳單服務費,行銷優惠兌換費用算在行銷欄不在服務費,所以發票可記 received。
+🟢 Low: [專案狀態] ansible 盤點 PHP 版本:建站 playbook 寫死 8.4,例行部署不檢查版本,只有 backstage 有版本變數。AI 建議部署前只檢查不升級、版本統一成每專案一個變數,zawa 回覆未見。
