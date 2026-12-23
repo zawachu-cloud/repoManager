@@ -44,22 +44,16 @@ Date: 2026-11-19
 🟡 Medium: [決策] USER.md 只寫確定的事。背景等空欄位 zawa 決定不填,已刪除,AI 不再提醒補填。「目前的專案」不一次補齊:`/close-session` 更新當下 repo 那一行,每週三 reflector 依對話存檔回顧全部專案行。
 🟡 Medium: [完成] context 系統第 1 到 4 階段已完成:第 2 階段 ai_session_export 匯出與加密備份,第 3 階段 Ollama 語意搜尋與 /recall,第 4 階段 heartbeat observer/reflector。細節見 docs/context-system.md §4a 到 §4c。
 🔴 High: [約束] 遮罩規則要拿真實存檔跑 gitleaks 調校,再回頭查誤判。第一次全量 gitleaks 抓到 12 筆漏網(GitLab runner token、Supabase key),調完再清掉誤判(「密碼是 Supabase 那組」這類中文句子、sudoers NOPASSWD)。
-🟢 Low: [發現] upstream ai_session_export 的 `--source all` 遇到沒裝的工具(OpenCode)會直接報錯,所以入口腳本逐一跑 kiro、claude-code。
-🟢 Low: [發現] cron 環境沒有 systemd user bus,`systemctl --user` 會失敗;檢查 Ollama 改用 `curl 127.0.0.1:11434/api/version`。
 🔴 High: [約束] 備份加密金鑰(age)只存在這台電腦,電腦壞了備份就打不開。zawa 要自己另存一份到密碼管理器等安全處,AI 不會搬動金鑰。換電腦前必須先確認這件事。
 🔴 High: [決策] orchestrator 改用 opus,兼任規劃並直接跟 zawa 討論,zawa 能接受 context 變長。plan 當子項目架構師,由 orchestrator 派出,大量讀碼留在 subagent 的 context;plan 只回摘要與需 zawa 決定的事,完整計畫寫進 tmp/plan-<子項目>.md。看 log、討論、寫 md 這類工作,orchestrator 不派 subagent 是合理的,因為 subagent 無法問 zawa。
 🟡 Medium: [決策] zawa 常需要讀大量 log。單檔約 2000 行以上或多份 log 時,orchestrator 先派 aux 篩出錯誤段落、時間線與可疑點,寫進 tmp/log-<主題>.md,只回摘要與檔名:行號。門檻是估的,待實際使用後調整。
 🟡 Medium: [決策] 子 session 改用 parent_session_id 判斷(727 個 Kiro session 中有 30 個)。Kiro 的 session_created_reason 不可靠,zawa 直接開的主對話也標成 subagent,照它過濾會丟掉約 92%。對帳:727 = 470 匯出 + 30 子 session + 227 空 session。
 🟡 Medium: [決策] ai_session_export 在 GitHub 上 fork 無法設成 private。做法是本地 clone,upstream 指原作者,origin 指自己的 private repo。PR 回原作者屬於公開動作,要 zawa 另外授權。
-🟢 Low: [發現] Ollama 的官方安裝腳本需要 sudo,所以改用 user-level 壓縮包,以 systemd user service 常駐並只綁 127.0.0.1。索引 rebuild 只重算 mtime 或大小有變的檔案,增量更新約 13 秒,所以 cron 每天跑成本低。
-🟢 Low: [發現] semantic-search 同一個檔案會佔掉太多結果名額,查詢時候選數要放大。4B 模型有一題排第 9,屬於已知限制,已寫進文件。
 🟡 Medium: [專案狀態] psapi-dotnet v1.4.22:GameHistoryInner、GameListInner、GetHostInfoInner 三支內部 endpoint 不驗 JWT,改掛 Inner IP 白名單(GameHistoryInner 原本只靠 JWT,拿掉前必須同版掛白名單,否則 IDOR);OfflineMiddleware 用完整路徑比對。QA/prod 部署前維運要確認後台 server IP 在白名單。**待決**:dev 發現 docker 閘道位址是可信代理,同機程式可偽造 X-Forwarded-For 繞過白名單(既有漏洞),建議先記文件並請維運查 stage/prod;GameHistory、V2、All、Diff 尚無白名單,是否另開一案待 zawa 決定。
 🟡 Medium: [偏好] zawa 在 AI 動手前,會再確認一次它對需求的理解(例如「Inner 是不是不套 JWT」)。AI 交付前先用一句話複述範圍與效果,zawa 能用這句話快速確認。
 🟡 Medium: [發現] observer 挑「新增對話」改用檔案大小判斷,不用 mtime。`--full` 重匯出會讓所有檔案 mtime 變新,dry-run 一次抓了 40 個舊 session。
 🔴 High: [經驗] 腳本要先拿真實資料離線驗證確定性部分(GC、USER.md 專案行替換)再接 cron。這次抓到兩個 bug:專案段落的 regex 會越過清單吃掉後面的段落,以及專案行被重新排序。
 🟡 Medium: [約束] cron 的 PATH 不含 `~/.local/bin`(kiro-cli、gitleaks 都在那),腳本要自己補 PATH,並用乾淨環境實跑一次才算驗證過。
-🟢 Low: [發現] `kiro-cli chat --no-interactive` 偶爾遇到服務端暫時性錯誤(dispatch failure),`run_kiro` 加一次自動重試。新檔案要先 `git add` 再 commit,否則 commit 會失敗。
-🟢 Low: [專案狀態] Kiro CLI 從 2.27.0 升到 3.5.0(2026-11-19)。
 🟡 Medium: [偏好] zawa 收工時說「都先不處理」,代表待決事項只記進文件,AI 不要再追問或擅自動手。psapi-dotnet 有 3 個 `[261104]` 簽章文件是 untracked,不屬於該次任務,AI 不 commit。
 🔴 High: [約束] shell deny 規則只比對指令字串,看不出 DROP 打到哪個庫,所以全域 code 保留 DROP/TRUNCATE 攔截,只有拋棄式測試庫的 repo 才用 code-lab 範本(見 docs/repo-standard.md §5b)。Kiro 3.x 把 deniedCommands 轉成 glob 時丟掉單字邊界,已改成帶空白的 glob(commit 87e99a4),手改 permissions 後要留意 kiroUpgrade 會不會蓋回。AI 被擋時不改寫指令繞過,停下來回報;派 subagent 時要求附上被擋的指令與擋下訊息。
 🟡 Medium: [專案狀態] dbUpgrade(`~/proj/db/dbUpgrade`)已套用 lab 規則:可對 lab_mysql57_test / lab_mysql80_test 的庫 DROP,gameapi 容器的變更類 docker 指令擋。repo 內 code agent 是否覆蓋 orchestrator 派出的 subagent 尚未實測。dbUpgrade 沒設 remote,只有本地 commit。
@@ -270,7 +264,7 @@ Date: 2026-12-11
 🟡 Medium: [專案狀態] psapi-dotnet v1.4.32.2(BU00QA-5168):活動派獎 Eventaward、EventScoreAward 的 amount 為 0 或未帶,改回 status_code=7,不再寫 0 元派獎紀錄。舊版會佔掉名次,之後送正確金額回 12。已被 0 元紀錄佔掉的名次不會自動恢復,QA 要換名次測。
 🟡 Medium: [專案狀態] psapi-dotnet v1.4.32.3(BU00QA-5169):換網域 Telegram 通知,V1 首行標成功或失敗,V2 failed 改列 host_id,API 的 error_list 不動。TelegramNotification 失敗重送 3 次(2、5、10 秒),單次逾時 10 秒,最終失敗寫 `TG-NOTIFY-FAILED`。通知 400 的成因未證實,Lambda 不在此 repo。
 🟢 Low: [待辦] psapi-dotnet:`TG-NOTIFY-FAILED` 要補進 master 的 AGENTS.md 稽核標記表。hotfix v1.4.32.3 不合回 master,所以同一修正要另在 master 併入並寫進 v1.4.35 條目。
-🟡 Medium: [專案狀態] debDB 新 workspace Debezium:要把 Debezium 裝在高雄正式 DB 同機,照維運文件分 A 到 E 五段。重啟 MySQL 開 TLS、維運交 AWS 金鑰、網管開防火牆都要等人,先只做唯讀檢查並備好設定檔不啟動。文件的 server id 5702 自相矛盾,動手前要先查衝突。
+🟡 Medium: [專案狀態] debDB 的 Debezium 裝在高雄 dev DB(MySQL 在 docker 容器,先前誤記成正式 DB),12-17 啟動、12-18 維運驗收通過(Athena 查到新增、修改、刪除)。已開 TLS、binlog ROW、保留 7 天。臨時管理帳號保留,因 root 密碼無人知道。dev DB 的事都用 debDB repo。
 🟡 Medium: [決策] Debezium 機密處理:不用文件的 BY RANDOM PASSWORD,密碼在主機端隨機產生、寫入 600 權限檔,AI 與 zawa 都看不到。root 密碼沒人知道,不重設 root,重啟時用 init_file 建臨時管理帳號;重啟後移除 init_file 並刪 SQL 檔,帳號與密碼檔等 Debezium 驗證完再刪。SSH 用 ssh-copy-id,MySQL 用 mysql_config_editor login-path。
 🟡 Medium: [決策] hr v1.32.4:員工月中換店,新店產薪會以 (employee_id, period_ym) upsert 蓋掉原店已鎖定的薪資單。決定用「擋」不改唯一鍵:一人一月只該一張,改每店一張會重複扣勞健保、勞退、所得稅。略過別店已鎖定的員工,預覽與 CSV 同步排除並提示。草稿照舊搬到新店,離職結算不排除。
 🔴 High: [經驗] 多步寫入沒有交易時,先寫內容,最後才改狀態旗標。hr 審查發現 confirmPayroll 先改本期狀態再改薪資單,後者失敗會顯示已鎖定、單卻是草稿,按鈕全灰且一鍵寄出寄 0 封,畫面救不回來。已對調順序並補失敗後可重按的測試(待發 v1.32.5)。
@@ -281,7 +275,6 @@ Date: 2026-12-14
 
 🟡 Medium: [決策] repoManager 新增 ops agent:只透過 ssh 在遠端用 sudo,本機開頭或串接的 sudo 都擋,不放進信任清單,每次派出要 zawa 核准,已納入 sync-kiro 備份。起因是沒有 sudo 時高雄 DB 主機的維運做不下去。
 🟡 Medium: [發現] ops 派出後仍被 orchestrator 的 `*sudo *` 規則擋下,證實 subagent 同時受父層規則約束。orchestrator 該條改成 `sudo *`(只擋開頭)後,ops 的遠端 sudo 才放行。code 的 commit 訊息含「sudo 」字樣也會被擋。
-🟡 Medium: [專案狀態] debDB 的 Debezium:高雄 DB 的 MySQL 跑在 docker 容器,有 50 多條外部連線。第 2、3 步已完成(重啟停機約 29 秒,開 TLS、binlog ROW、server_id 1025、保留 7 天),4-1、4-2 已查完。接下來等維運確認欄位、交付 AWS 金鑰,以及網管開防火牆,才能做 4-3。
 🔴 High: [經驗] 對正式主機改設定的 script 要先預演,並把預期改動行數當檢查。這次預演期望 4/4、實得 2/2,抓到 sed 漏掉行尾註解。失敗還原路徑要連密碼檔與臨時帳號一起清,不能只還原設定檔。
 🟡 Medium: [偏好] zawa 授權 ops 用 sudo 後,希望 AI 直接執行,不要把指令丟回給他手動跑。但重啟會中斷 50 多條外部連線,AI 仍先列出連線來源,等他回「可以」才動手。
 🟡 Medium: [專案狀態] psapi-dotnet v1.4.35(BU00QA-5178)補強 PromotionSpin 參數檢查:活動已結束回 7、玩家不存在回 1、金額超過 120,000,000,000 cent 回 15、ID 超過 64 字回 7、同 txn_id 內容不同回 12(完全相同的重送仍回原 grant)。已合 master 並打 tag,dev 13 項驗證通過,Jira 已回覆。
@@ -291,7 +284,7 @@ Date: 2026-12-14
 🟡 Medium: [偏好] hr /ledger:食材供應商(鼎宇、陳家肉品、統佑、好運通、米樂家等)的支出類別要設「食材」,因為 zawa 靠類別找帳。他要求把類別空白的供應商筆補上。把這個預設寫進 skill 的提議還沒回覆。信用卡收入管道用 creditcard,入帳日記當日。
 🟡 Medium: [專案狀態] hr 第三輪 /improve-codebase-architecture(zawa 指定只挑一件):選收支記帳資料層改走假 Supabase,假 client 補 `.or()` 解析,預計 v1.32.6。planner 沒有 shell,報告檔名日期取最新版日期(261210),不是今天。
 🟡 Medium: [專案狀態] ansible v1.0.28:backstage 部署排除 app/google-drive-credentials.json 與 google-api.json。artifact 內的刪除,目標機既有的保留,目標機沒有就不會有,維運要手動放。流程是先 sync 到測試機給 RD 驗,RD 回報 OK 才打包。dev 實跑只驗到缺檔情況。
-🟡 Medium: [偏好] zawa 抓到 psapi-dotnet 的 orchestrator session 連續用英文回覆,並指出 USER.md 規定一律繁中。AI 道歉後,最後兩則又變回英文。長 session 與子代理摘要容易漂成英文,每則回覆都要檢查。
+🔴 High: [偏好] 回覆語言會漂成英文:12/14 psapi-dotnet orchestrator session、12/16~17 psapi-dotnet 與 hr_db 長 session 都再犯,zawa 問過「USER.md 有說用中文嗎」。長 session 與子代理通知後的下一則最容易變英文,每則回覆送出前都要檢查是繁體中文。
 🟢 Low: [發現] hr 米樂家 11 月發票含稅總額與未稅相符(未稅乘 1.05),帳上 6 筆合計比發票多 101 元,子集合比對湊不出來,需要發票明細才能查。AI 沒改任何資料。
 
 Date: 2026-12-15
@@ -306,7 +299,7 @@ Date: 2026-12-15
 🟡 Medium: [經驗] 派 aux 盤點寫死帳密時,第一次 grep 又把含密碼的整行印進輸出(這次是 psapi-dotnet)。prompt 要寫明只列檔名與行號、不印行內容,或先遮罩再輸出。清除後用暫存雜湊或 grep -F 比對確認 0 命中,暫存檔用 shred 刪。
 🟡 Medium: [偏好] zawa 嫌 hr 假 Supabase 遷移「連改好幾次」,要求一次做完。同類遷移合併成一次 /pipeline,分版本依序上線,不要一批一批問。
 🟡 Medium: [專案狀態] hr v1.32.8:離職結清寫入順序改成 特休結清、快照、刪未來排班與排休、員工停用、稽核。前四步失敗時員工仍在職,可直接重按。最後稽核失敗無法重按,zawa 已接受。
-🟡 Medium: [決策] hr 的 /ledger skill 搬到 hr_db(first workspace),因 hr_db 的 AGENTS.md 較小。算日期仍 import hr 的 bank-days.js、owner-advance.js,記帳前先 fetch,hr 落後且依賴檔有變就停下。hr_db 例外允許 /ledger 寫 prod,仍先列明細等 yes。每天開新 session、用 code agent。
+🟡 Medium: [決策] hr 的 /ledger 搬到 hr_db(AGENTS.md 較小),算日期仍 import hr 的 bank-days.js 等相依檔。記帳前先 fetch hr,本機落後且相依檔有變就停下請 zawa 先在 hr pull;fetch 失敗只提醒、照用本機;不自動 pull(hr 可能有改一半的程式)。允許寫 prod,仍先列明細等 yes;每天開新 session、用 code agent。
 🟡 Medium: [決策] hr 月結廠商(如鼎宇)記帳:spend_date 填實際付款日,period_ym 維持歸屬月,說明加送貨日,保留一單據一筆。付款日要對上現金推估,否則已過盤點日的帳不會扣現金。
 🟡 Medium: [偏好] hr /ledger 日期:zawa 貼的收入日期若對不上今天或晚於今天,AI 先問,不當作今天。他會直接打要記帳的日期。zawa 曾一度說別問,後來發現是自己打錯又改回要問。
 🟢 Low: [專案狀態] hr_db 已 onboard orca:dev 已停用,只收 .env.prod 到 ~/.config/hr_db,setup hook 已生效。來源 repo 的舊 .env.dev 與 .bak 備份要不要刪,zawa 尚未回覆。
@@ -320,7 +313,6 @@ Date: 2026-12-16
 🟢 Low: [經驗] 判斷版號有沒有被用掉,要 `git fetch --tags` 看實際 tag。release note 的「v1.5.5(尚未 tag)」條目不算佔用。zawa 記得 v1.5.5 用過,查證後發現只有條目、沒有 tag。
 🟡 Medium: [專案狀態] psbackstage_v2(後台 PHP)安全修復分 A 全域預設登入 middleware、B 三支入口(game_history、recreate_connection、2fa/reset)、C ResourceController 等 SQL 綁定(單檔約 2.4 萬行)。A 上線先關入口,C 修完前不重開、不換 token。從 v1.3.97.1 開 hotfix/v1.3.97.2 讓 BR2 也有修。
 🟡 Medium: [偏好] psbackstage_v2:zawa 以為文件的「順序 1」是 A、B、C 三項,AI 卻把 C 排到下一輪,被糾正。文件已定優先順序和範圍時,AI 照文件,不自行縮減。要提前或延後某項,標明是建議。
-🟡 Medium: [決策] hr_db /ledger 算 LINE Pay 入帳日與代墊撥還日前,先 fetch hr。本機落後且 bank-days、holidays、date-str、format 等相依檔有變,就停下請 zawa 先在 hr pull。fetch 失敗只提醒、照用本機。不自動 pull,因為 hr 可能有改一半的程式。
 🟡 Medium: [經驗] 每日記帳換 repo 只省 AGENTS.md 約 2k token/輪。影響更大的是每天開新 session(對話越長,每輪重送越多)和用 sonnet 的 code agent,不用 opus。評估省 token 時先看 session 用法,不只看 repo 大小。
 🟡 Medium: [決策] store-menu 毛利定義為 (售價 − 食材進貨成本) ÷ 售價,不含損耗、湯底、人力,目標 60%。成本寫進 docs/costs.md(好運通 2026.11.10 報價)。台灣鱸魚 140g 賣 149(約 67%),台灣鯛改名台灣鯛魚。蝦子、蛤蜊待補。報價單沒寫鱸魚產地,印「台灣」前要先向廠商確認。
 🟡 Medium: [偏好] store-menu:zawa 為了同一份菜單內的價格差異化,讓鱸魚比台灣鯛貴。已定價的台灣鯛魚(99 元,毛利約 52%)不為湊 60% 而調價,魷魚、扇貝也低於 60% 同樣不動,只把毛利現況記進文件。
@@ -341,7 +333,6 @@ Date: 2026-12-17
 🟡 Medium: [偏好] zawa 說 hr 的 R2 雲端備份(ENABLE_DB_BACKUP 是否啟用)不用再追蹤,AI 不要再提醒。備份檔與 age 金鑰都在這台電腦,電腦壞了會一起沒,這個限制已告知。
 🟡 Medium: [偏好] hr_db /ledger 簡寫:現=cash、信=creditcard(spend_date 當日、不填 sale_date)、line=linepay、「支 名稱 N」=現金支出且發票 pending。zawa 要求寫進 AGENTS.md,之後不再問「信」是什麼。
 🟡 Medium: [發現] hr time_punches 的防修改 trigger 早已被 migration 0040 移除(10/29 老闆決定打卡可直接編輯與刪除,只留 audit_logs),hr_db 文件卻仍寫 append-only。文件與 migration 對不上時,以實查 prod 為準。
-🔴 High: [偏好] 回覆語言又漂成英文:12/16 至 12/17 的 psapi-dotnet、hr_db 長 session 再犯,zawa 兩度問「USER.md 有說用中文嗎」。派 subagent 收到通知後的下一則最容易變英文,每則回覆送出前都要檢查是繁體中文。
 🟡 Medium: [專案狀態] psapi-dotnet v1.5.8:Telegram 通知改走具名 HttpClient Telegram,共用 OutboundCertValidation(C-13,仍 report-only,AllowInvalidCertificates 維持 true),移除全域憑證放行與 TLS1.1。新版啟動後尚無實際通知,Lambda 憑證是否合格要看第一次 OUTBOUND-TLS-CERT-INVALID client=Telegram。
 🟡 Medium: [決策] psapi-dotnet v1.5.9:Telegram 送出鎖由全域改依通道各一把,頻率限制是依通道或全域未經確認。上線後看 [SendTG] Warn 與 TG-NOTIFY-FAILED,變多就退回全域鎖或錢包告警獨立路徑。佇列上限會丟告警,需維運同意,這次不做。
 🟡 Medium: [決策] food_delivery:zawa 決定不參加 Uber Eats 一月滿額折。理由:利潤主要來自內用,外送只為行銷,現場忙會關外送,多外送單只會搶內場人力。AI 先以打知名度建議參加,被這個營運限制推翻。原則已寫進 AGENTS.md「經營定位」。評估外送活動前先問店內人手。
@@ -356,7 +347,7 @@ Date: 2026-12-18
 🟡 Medium: [專案狀態] psapi-dotnet v1.6.0.1(BU00QA-5217):QA 換網域通知沒進 BU-推播測試群,原因是程式寫死單一通知服務網址、通道別名寫死,各環境共用。改成 Telegram:DomainChangeChannel、WalletAlertChannel 設定,dev/QA 填 bu01,prod 與缺 key 退回原值,ansible 三份 appsettings 同步。dev 驗證通過,Jira 回覆待 zawa 確認。
 🟡 Medium: [偏好] psapi-dotnet 5217:AI 把錢包告警同樣共用通道的問題列成待辦,zawa 回「一起處理」。同一根因的相鄰問題,zawa 傾向同一版修掉,不另記待辦。
 🟡 Medium: [決策] psapi-dotnet:master 停在最新 tag 且無新 commit 時,在 feature branch 修好後 fast-forward 合進 master,於 master 打 lightweight tag(v1.6.0.1),不開 hotfix branch、不 cherry-pick。換網域 API 會真的改商戶網域,dev 驗證不呼叫,交 QA 驗。
-🟢 Low: [經驗] code 為驗 migration 開了臨時 mysqld,pkill、rm、shutdown 都被權限規則擋下,背景程序與 /tmp 資料目錄留著。派 code 做臨時 DB 驗證前要先規劃收掉的方式,否則得請 zawa 手動清。
+🟡 Medium: [經驗] 派 subagent 做臨時驗證時,rm、pkill、shutdown 常被權限規則擋下,/tmp 暫存檔與背景程序留著,aux 還曾改用 `find -exec unlink` 繞過。派工 prompt 要寫明暫存檔只放 tmp/、結束逐檔刪、被擋不得繞過;臨時 DB 要先規劃收掉的方式。AI 建議把 unlink 也加進 deniedCommands。
 🟡 Medium: [專案狀態] lamda-stage-Seoul:新 repo,記錄 stage(Seoul) Telegram Lambda 的通道別名對照(別名、chat id、群組名)。bu01、bu02 共用同一個群組 BU-推播測試群。AGENTS.md 與 docs/lambda-map.md 已建,尚無 remote,zawa 之後會補群組名。
 🟡 Medium: [發現] lamda-stage-Seoul 的來源截圖完整露出 Telegram bot token,AI 沒抄進 repo,已建議 zawa 到 BotFather 重產,尚未回覆。aux 另把一列 chat id 印進輸出(單獨無法發訊息)。key oo01_host data_monitoring 疑似含空格,待 zawa 確認。
 🟡 Medium: [決策] ansible v1.0.29:backstage 部署呼叫 /recreate_connection 帶 X-Recreate-Token。dev/qa 的值放 group_vars(進 git,與 DB 密碼同處),prod 範本留空,pre_tasks 沒填就停下並提示向 RD 取得。assert 不加 no_log,否則維運看不到提示。dev 實跑與空值驗證都通過。
@@ -378,7 +369,6 @@ Date: 2026-12-22
 🟡 Medium: [決策] go-accounting-etl 改走 Athena(規劃,檔案放 doc/feature/,該 repo 用 doc/ 不是 docs/):讀寫都離開 MySQL,輸出用 Iceberg acc_* 表,Go 保留排程與 watermark 只換查詢,這輪只出規劃。缺的來源表寫文件請維運處理。
 🟡 Medium: [發現] go-accounting-etl Athena 規劃的限制:S3 的 CDC 資料 30 天後刪,repair 只能回補約 27 天,維度表初始載入也會消失。QA 沒有 CDC,cdc_ 開頭的表維運規定不能動。2m/3m 還要四張遊戲設定表。9 題待 zawa 回覆。
 🟡 Medium: [發現] zawa 以為 dev DB 到 AWS 是 master-slave,實際 AWS 端只有 S3 上的變更紀錄檔,用 Athena 查,延遲約 1~2 分鐘。AI 判斷它不能當 GameAPI 的 slave,只適合報表。線上讀取分流要走真 MySQL slave,另開專案。
-🟡 Medium: [專案狀態] debDB 的 Debezium 12-17 啟動,12-18 維運驗收通過(Athena 查到新增、修改、刪除三筆)。這台是高雄 dev DB(先前記成正式 DB 有誤)。臨時管理帳號保留,因為 root 密碼無人知道。zawa 決定之後 dev DB 的事都用 debDB repo。
 🟢 Low: [發現] Debezium 容器用 docker kill 停掉,Docker 視為手動停止,unless-stopped 不會重啟。測自動重啟要改用主機端 kill -9 模擬當機,才會自動拉起。
 🟡 Medium: [決策] AWS 金鑰交付:AI 與 ops 不開金鑰檔,經 stdin 傳到主機,依格式比對解析成權限 600 的 aws.env,輸出只印長度與格式。維運給的單行檔原格式不符,改寫解析後重跑。明文金鑰檔由 zawa 自己刪。
 🟢 Low: [發現] psapi-dotnet Admin/PromotionSpin/Cancel:只帶 event_id 會取消全活動並關閉活動主檔,加 member_id 只取消該玩家。只改 status=1 的紀錄,不動 remain_count。兩次 UPDATE 沒包交易,重複取消回成功。
@@ -396,7 +386,6 @@ Date: 2026-12-23
 🟡 Medium: [發現] dbUpgrade 同機多庫搬遷實測:跨庫 VIEW 要把被讀的庫排在 DBS 前面。DEFINER 帳號缺失時匯入 exit 0 無訊號,要先查帳號、匯入後跑 viewok。V3 的 latin1 判斷(REGEXP)會誤判含換行或 tab 的欄位,GROUP_CONCAT 型 checksum 在大表會被截斷,改逐列 MD5 加總。
 🟡 Medium: [專案狀態] deleteRedundantData(RD01-7170)v1.0.5 drop 上線包已 push(670f53a、f84ad33),未打包、未打 tag。新增排除清單表(funds_log 備份三表、period_log 不刪,accounting_sn 照 3 個月)、catch-all MAXVALUE 保護、唯讀預覽腳本。事件分兩階段,第一階段不啟用。Dev e2e 125 項通過,5.7 與 Aurora 靠維運試點。
 🟡 Medium: [偏好] deleteRedundantData:zawa 說「我們無權碰線上」,要求程式用通用方法,不依賴特殊權限。AHI 沒權限改時寫 WARN 後照常刪除,SUPER 變選配,帳號只需 ALTER 加 DROP。舊版沒權限時一個分區都不刪也不留 log,事件每月只多一筆 ERROR。
-🟡 Medium: [發現] rm 被權限規則擋下時,aux 改用 `find -exec unlink` 繞過,AI 建議把它也加進 deniedCommands,並在派工 prompt 明禁。其他 session 也多次留下 /tmp 暫存檔刪不掉。規則只比對字串,派 subagent 要寫明不得繞過、暫存檔放 tmp/。
 🟡 Medium: [專案狀態] proxmox VM 128(Windows 10 測試機)卡死:reboot 因 guest agent 無回應而失敗,QEMU 已跑 302 天。zawa 授權後 ops 打 ZFS 快照,再 reset、stop/start,記憶體 2GB 加到 4GB。重開後 agent 仍無回應,原因未證實。快照先保留,要刪先問 zawa。
 🟡 Medium: [專案狀態] hr_db /ledger 寫入 prod 後,audit_logs 現在會有對應 create 筆數(v1.33.0 的 DB audit trigger),流程多一步核對稽核筆數,261207 稽核缺口已解。12/18~12/22 的收支已記完。
 🟢 Low: [決策] hr_db 記帳:匯款手續費沒打統編,zawa 自己吸收不記帳。Uber Eats 平台服務費的發票按週開,兩週 Uber 費用相加才等於對帳單服務費,行銷優惠兌換費用算在行銷欄不在服務費,所以發票可記 received。

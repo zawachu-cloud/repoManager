@@ -21,8 +21,8 @@
 
 位於 `~/orca/projects/` 或 `~/proj/my/`。每個專案一行用途,細節放該 repo 的 AGENTS.md。只寫用途與方向,不寫憑證與資料內容(姓名、薪資數字等)。
 
-- `hr`:人事薪資、排班打卡、收支記帳。近期:假 Supabase 資料層遷移完成(v1.32.6~v1.32.8)、離職結清寫入順序調整、月中換店不覆蓋已鎖定薪資單、LINE Pay 手續費改依月發票記。
-- `hr_db`:hr 的資料庫實驗場(只有 prod、沒有 dev),也跑 /ledger 每日記帳與 /delivery-payout 外送撥款記帳(先列明細、等 zawa 回 yes 才寫 prod)。近期:記帳後自動 age 加密備份 prod(本機只留一份,已驗證可還原)、schema 快照改從 prod 產生。
+- `hr`:人事薪資、排班打卡、收支記帳。近期:拆 calcPayslip(v1.32.13)、收支寫入規則下沉到 DB 並由 trigger 留稽核(v1.33.0)、員工戶籍地址欄位(v1.34.0)。
+- `hr_db`:hr 的資料庫實驗場(只有 prod),跑 /ledger 每日記帳與 /delivery-payout 外送撥款記帳(列明細、等 zawa 回 yes 才寫)。近期:寫入後核對 audit_logs 筆數、記帳後自動 age 加密備份。
 - `income_ana`:火鍋店營收與人力成本分析。已停用:zawa 不再使用,外送平台與損益分析改在 hr 記帳。
 - `stocktake`:店員手機盤點庫存與採購建議信。近期:品項供應商單選、移除分類、目錄顯示最新盤點量(v1.4.2)、最小叫貨單位(v1.5.0)。
 - `innerDoc`:公司人事表單(試用期、離職、資遣、招募)的 Markdown 原始檔與 PDF 轉出,改 md 再轉檔。
@@ -34,8 +34,10 @@
 - `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:新增台灣鱸魚、魷魚改名刻花魷魚、成本與毛利文件 docs/costs.md;待確認版面、鱸魚產地與 logo 向量。
 - `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:聖誕活動(12/19~12/27)LINE 集點卡加倍、發布包流程、logo 不可改、缺資訊先問 zawa。
 - `ansible`:遊戲服務 Ansible 部署。近期:v1.0.29 backstage 部署呼叫 `/recreate_connection` 帶 `X-Recreate-Token`(prod 由維運向 RD 取得 token),一併打包 gameapi NLog.config log 換行過濾;backstage、gameapi 的 migration 寫版本順序待修。
-- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:Telegram 通知通道改依環境設定(v1.6.0.1,BU00QA-5217,dev/QA 改送 BU-推播測試群),PromotionSpin 不支援遊戲回 status 17(v1.6.0)。
-- `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。
+- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:v1.6.0.2 Telegram 網址不落 log(BU00QA-5219)、v1.6.0.1 通知通道依環境設定、PQC 評估卡(RD01-7312)結論為不改程式。
+- `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。近期:規劃改走 Athena(Iceberg),規劃文件在 doc/feature/,待 zawa 回覆 9 題。
+- `debDB`:高雄 dev DB 的操作記錄與設定,經 ssh 連線。Debezium 已運作並通過維運驗收,異動送到 AWS 供 Athena 查詢;dev DB 的事都用這個 repo。
+- `lamda-stage-Seoul`:stage(Seoul) Telegram Lambda 的通道別名對照表(別名、群組),純文件 repo。待 zawa 補群組名;來源截圖含 token,不放進 repo。
 
 ## 工作偏好(已確認)
 
