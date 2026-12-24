@@ -47,6 +47,7 @@
 - **tag 一律打在預設 branch(main/master)上的 commit,不打在 feature branch**。要上 dev 驗證時的順序:先合進預設 branch → 在預設 branch 打 tag → 驗 dev。合併卡住(衝突、需 zawa 決定)就停下來問,不改成在 branch 打 tag 繞過。已打在 branch 上的舊 tag 不搬移(刪、重打 tag 屬破壞性動作)。例外:QA 進測中的版本要 hotfix 時,從該版 tag 開 `hotfix/vX.Y.Z.N`,只 cherry-pick 修正,在 hotfix branch 打 tag,不合回預設 branch(修正另在預設 branch 正常發版)。
 - **hotfix 的 release note**:每個 hotfix tag(`vX.Y.Z.N`)都要有完整條目(問題、行為變更、endpoint、QA 測試方法),並同步寫進預設 branch 的 release note,依版號由新到舊排列。主線版本收進同一修正時,不重寫內容,只寫一句「由 hotfix `vX.Y.Z.N` 併入(Jira 編號),說明與 QA 測試方法見本檔 `vX.Y.Z.N` 條目」。只有主線行為與 hotfix 不同時(例如白名單、前置條件),才在該句下列出差異。hotfix 條目另加一行「主線對應:`vA.B.C`」;主線尚未收進時寫「主線尚未包含」。
 - 破壞性動作(`rm -rf`、`reset --hard`、force push、覆蓋既有檔)先確認。
+- 工作中產生的暫存檔(`tmp/` 中間檔等)不用特別刪,刪不掉也不用回報或請 zawa 處理:zawa 做完會刪 branch(worktree),暫存檔會一起清掉。例外:含 token、密碼、連線字串的檔仍須用完即刪(見 SOUL.md 邊界)。
 - 機密只放 `.env`;備份敏感檔用 `age` 加密。
 - 文件分層省 token:AGENTS.md 只放摘要,細節放 `docs/`,同一件事只寫一處。
 - 不熟的技術(例如 embedding)希望先用白話解釋原理與代價,再做決定。
