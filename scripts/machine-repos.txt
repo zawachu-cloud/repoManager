@@ -1,0 +1,17 @@
+# 新電腦要設定的專案清單(secrets_bundle.py 與 bootstrap_machine.py 共用,單一來源)。
+# 欄位以空白分隔,`-` 代表空:
+#   orca_project  : ~/orca/projects/ 下的目錄名
+#   github_repo   : GitHub repo 的 ssh url
+#   config_name   : ~/.config/ 下的目錄名(放本機機密;沒有機密填 -)
+#   proj_my_name  : ~/proj/my/ 下要建的 symlink 名(不建填 -)
+# orca_project  github_repo                                            config_name    proj_my_name
+hr                    git@github.com:zawachu-cloud/hr.git                    hr             hr
+hr_db                 git@github.com:zawachu-cloud/hr_db.git                 hr_db          hr_db
+stocktake             git@github.com:zawachu-cloud/stocktake.git             stocktake      stocktake
+food-delivery         git@github.com:zawachu-cloud/food_delivery.git         food_delivery  food_delivery
+store-menu            git@github.com:zawachu-cloud/store-menu.git            -              store-menu
+ai_mkt                git@github.com:zawachu-cloud/ai_mkt.git                -              ai_mkt
+innerDoc              git@github.com:zawachu-cloud/innerDoc.git              -              innerDoc
+repoManager           git@github.com:zawachu-cloud/repoManager.git           -              repoManager
+ai_session_export     git@github.com:zawachu-cloud/ai_session_export.git     -              ai_session_export
+private_session_data  git@github.com:zawachu-cloud/private_session_data.git  -              private_session_data
