@@ -39,6 +39,7 @@
 - `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。近期:規劃改走 Athena(Iceberg),規劃文件在 doc/feature/,待 zawa 回覆 9 題。
 - `debDB`:高雄 dev DB 的操作記錄與設定,經 ssh 連線。Debezium 已運作並通過維運驗收,異動送到 AWS 供 Athena 查詢;dev DB 的事都用這個 repo。
 - `lamda-stage-Seoul`:stage(Seoul) Telegram Lambda 的通道別名對照表(別名、群組),純文件 repo。待 zawa 補群組名;來源截圖含 token,不放進 repo。
+- `dbUpgrade`:後台 DB MySQL 5.7→8.0 升級 runbook(RD01-6342)。近期:改一次一台、同機所有庫一起升級,先做 Stage `stage-bk-db-hk1-g1`;已交只讀收集腳本,等維運回傳。
 
 ## 工作偏好(已確認)
 

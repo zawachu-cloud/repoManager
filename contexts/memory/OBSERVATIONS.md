@@ -381,7 +381,7 @@ Date: 2026-12-23
 🟡 Medium: [專案狀態] psapi-dotnet 為 PQC 盤點開了 docs/issues/[261222]crypto-hardening-findings.md(待確認):access_token 固定 IV 且無 MAC、JWT 無 exp 永久有效、HostApi 允許 TLS 1.0/1.1、Redis 與 DB 未必開 TLS、Host 密碼 hash 可選 md5/sha1。與 PQC 卡分開處理。
 🔴 High: [約束] 內部盤點檔含弱點、內網架構與程式行號,不可直接給外部客戶。對外回覆另寫一份,只答對外問題,不提弱點、內網位址、ALB 或 nginx 等實作細節。zawa 交付前會問「能不能給客戶、有沒有洩密」,先主動分開。
 🟡 Medium: [偏好] psapi-dotnet RD01-7312:Jira 留言給維運一律用中文,英文翻譯與回覆客戶由維運處理,不附英文全文。zawa 說維運才是窗口,回覆不要寫聯絡窗口。簽章部分只說明現行規格。
-🟡 Medium: [專案狀態] dbUpgrade 做 Stage 統一化:Stage 表數 59(不是 prod 的 58 或 60,多了 red_envelope_odds_prob 與 jackpot_group_seq 兩張新表)。zawa 決定 prod 也請維運重收結構檔(含 routines、triggers、events)再重產,並保留 routine 本體 MD5 檢查。runbook 升 V4,納入同機多庫與 Stage。
+🟡 Medium: [專案狀態] dbUpgrade 做 Stage 統一化:Stage 表數 60(不是 prod 的 58 或 60,多了 red_envelope_odds_prob 與 jackpot_group_seq 兩張新表)。zawa 決定 prod 也請維運重收結構檔(含 routines、triggers、events)再重產,並保留 routine 本體 MD5 檢查。runbook 升 V4,納入同機多庫與 Stage。(12/23 統一化包定案:刪 4 補 3;現行定案以 dbUpgrade V4 runbook 待辦表為準)
 🔴 High: [經驗] 預期值或雜湊要用正式來源的原文算。dbUpgrade 在實驗庫量到 get_game_list 的 MD5,實驗庫匯入時 mysql client 丟了 CR,與真實 Stage(含 CR)不符,維運照比會誤判停手。查詢先 REPLACE 掉 CHAR(13),產生器另從 dump 算一次互相核對,不手抄常數。
 🟡 Medium: [發現] dbUpgrade 同機多庫搬遷實測:跨庫 VIEW 要把被讀的庫排在 DBS 前面。DEFINER 帳號缺失時匯入 exit 0 無訊號,要先查帳號、匯入後跑 viewok。V3 的 latin1 判斷(REGEXP)會誤判含換行或 tab 的欄位,GROUP_CONCAT 型 checksum 在大表會被截斷,改逐列 MD5 加總。
 🟡 Medium: [專案狀態] deleteRedundantData(RD01-7170)v1.0.5 drop 上線包已 push(670f53a、f84ad33),未打包、未打 tag。新增排除清單表(funds_log 備份三表、period_log 不刪,accounting_sn 照 3 個月)、catch-all MAXVALUE 保護、唯讀預覽腳本。事件分兩階段,第一階段不啟用。Dev e2e 125 項通過,5.7 與 Aurora 靠維運試點。
