@@ -15,6 +15,7 @@
 - 主力工具:Kiro CLI(角色 agent:`planner` / `code` / `aux` / `orchestrator`,流程用 `/pipeline`)。也有 Claude Code。
 - 機器:Ubuntu;專案放 `~/orca/projects/`(orca 管理);尚未搬過去的仍在 `~/proj/my/`。
 - repo 的開與收走 repoManager 的 `/create-repo`、`/close-session`、`/check-repo`。
+- 本機機密(orca):真實 `.env*` 放 `~/.config/<repo>/`(單一來源);主 clone 與 orca workspace 的 `.env*` 都是指向它的 symlink,改機密改 `~/.config/<repo>/` 那份,不在 repo 內建實體檔。既有 repo 要接上這套,到 repoManager 用 `/orca-onboard`(細節見 `docs/repo-standard.md` §6)。
 - Jira 連線（共用）：憑證在 `~/.config/jira/.env`（不進版控），用 `set -a; source ~/.config/jira/.env; set +a` 載入；各 repo 不另放 Jira 憑證。
 
 ## 目前的專案

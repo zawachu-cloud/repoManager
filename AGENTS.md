@@ -15,6 +15,7 @@
   | `/create-repo` | 建立一個新 repo(local 新建或從 git ssh url clone),並補齊必備結構、寫入第 1 份工作。 |
   | `/close-session` | 收尾檢查:未辦事項 → git 是否乾淨 → 本 session 動作與文件是否一致 → 清理暫存。 |
   | `/check-repo` | 檢查指定目錄是否符合 repo 標準(結構 + 收尾規範)。 |
+  | `/orca-onboard` | 把既有 repo 的本機機密(`.env*`)集中到 `~/.config/<repo>/`,主 clone 與 orca workspace 都用 symlink 指向它(見 `docs/repo-standard.md` §6)。 |
   | `/recall` | 語意搜尋過去的對話存檔與 OBSERVATIONS(本地 Ollama)。(全域 skill,在 `~/.kiro/skills/`) |
 | `/pipeline` | orchestrator(總架構師)釐清需求並拆解,視情況派 planner 規劃,code 以 TDD 實作,中型以上派 planner 審查,aux 補文件,各階段走各自 model。先 `/agent orchestrator` 再用。(全域 skill,在 `~/.kiro/skills/`) |
 | `/improve-codebase-architecture` | orchestrator 派 planner 掃描 codebase,找出可加深或整併的模組並產出 Markdown 報告,zawa 挑一項後追問到決策清楚,再交給 `/pipeline` 實作。只在明確要求時用,不改程式碼。先 `/agent orchestrator` 再用。(全域 skill,在 `~/.kiro/skills/`) |
@@ -61,7 +62,8 @@ repoManager/
 ├── .kiro/skills/
 │   ├── create-repo/SKILL.md
 │   ├── close-session/SKILL.md
-│   └── check-repo/SKILL.md
+│   ├── check-repo/SKILL.md
+│   └── orca-onboard/SKILL.md
 ├── .gitattributes                 # OBSERVATIONS.md 用 union 合併
 ├── .gitignore
 ├── .env.example
