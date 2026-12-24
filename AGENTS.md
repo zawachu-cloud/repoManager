@@ -30,7 +30,9 @@ repoManager/
 ├── README.md                      # 入口說明
 ├── docs/
 │   ├── repo-standard.md           # repo 必備結構 + close session 規範(單一真實來源)
-│   ├── glossary.md                # 名詞表(選配,只記定案用語)
+│   ├── glossary.md                # 名詞表(選配,只記定案用語:orca 專案名、GitHub repo、config 名)
+│   ├── new-machine.md             # 新電腦(WSL)從零到可用的步驟、兩台並行的限制、搬家額外步驟
+│   ├── issues/                    # 待辦與計畫存檔(`[YYMMDD]<slug>.md`)
 │   └── context-system.md          # context 系統:三層記憶、資料流、機密處理、分階段計畫
 ├── rules/                         # L3 全域規則(symlink 到 ~/.kiro/steering/,每個 session 自動載入)
 │   ├── SOUL.md                    # AI 行為基調
@@ -58,7 +60,15 @@ repoManager/
 │   ├── heartbeat_git.py           # heartbeat commit 後的 fetch / rebase / push
 │   ├── heartbeat_reflect.py       # weekly reflector(heartbeat.py reflect 的實作)
 │   ├── heartbeat_merge.py         # reflector 的純函式:整理與合併重複筆記
-│   └── link-rules.sh              # 把 rules/*.md symlink 到 ~/.kiro/steering/(換機器跑一次)
+│   ├── link-rules.sh              # 把 rules/*.md symlink 到 ~/.kiro/steering/(換機器由 bootstrap 執行)
+│   ├── machine-repos.txt          # 新電腦要設定的專案清單(單一來源,secrets_bundle 與 bootstrap 共用)
+│   ├── machine_repos.py           # 讀清單、驗證名稱與 ssh url、機密檔名規則
+│   ├── secrets_bundle.py          # 舊電腦 export / 新電腦 import 機密(age 密語加密單一檔,明文不落地)
+│   ├── bootstrap_machine.py       # 新電腦設定入口:clone、還原 Kiro、連機密 symlink、檢查工具(冪等)
+│   ├── bootstrap_kiro.py          # bootstrap 的 agents、skills、link-rules 還原
+│   ├── bootstrap_links.py         # bootstrap 的 orca-setup.sh 機密連結與 ~/proj/my symlink
+│   ├── bootstrap_report.py        # bootstrap 的輸出、工具檢查、剩餘手動步驟
+│   └── tests/                     # scripts 的 unittest:python3 -m unittest discover -s scripts/tests
 ├── .kiro/skills/
 │   ├── create-repo/SKILL.md
 │   ├── close-session/SKILL.md

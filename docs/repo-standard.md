@@ -77,7 +77,7 @@ repoManager(含其 worktree)有推上 main 時,先跑主 clone 的 `~/orca/proje
 **存放與同步**:
 
 - **全域** `~/.kiro/agents/{planner,code,aux,orchestrator}.json`、`~/.kiro/skills/{pipeline,recall,improve-codebase-architecture}/` → **唯一維護處**。所有 repo(含 repoManager)的 session 都直接用這份,改一次全部生效。
-- **備份** `templates/.kiro/` → `~/.kiro/` 不在版控,改完執行 `scripts/sync-kiro.sh` 複製回來並 commit。換機器時反向複製到 `~/.kiro/` 即可還原。同步 agent 時會移除 orca 注入的 hook(name 以 `orca-` 開頭),避免本機路徑進版控。
+- **備份** `templates/.kiro/` → `~/.kiro/` 不在版控,改完執行 `scripts/sync-kiro.sh` 複製回來並 commit。換機器時由 `scripts/bootstrap_machine.py` 還原,見 `docs/new-machine.md`。同步 agent 時會移除 orca 注入的 hook(name 以 `orca-` 開頭),避免本機路徑進版控。
 - **本地覆蓋** → 只有某 repo 需要跟全域不同(例如換 model)時,才在該 repo 放同名 `.kiro/agents/<name>.json`。本地同名檔會覆蓋全域,之後改全域不會影響它,沒必要就不要放。
 
 **慣例**:

@@ -20,12 +20,16 @@ repoManager 的業務名詞。程式命名、測試名稱、計畫與文件一�
 | 深模組 | | 介面小、背後做很多事的模組。 | |
 | 淺模組 | | 介面跟內部一樣複雜、只是轉手的模組。 | |
 | 名詞表 | `docs/glossary.md` | 選配的用語定案紀錄,只記 zawa 定案過的歧義用語;有這個檔時,程式命名與文件用詞以它為準。 | 詞彙表 |
+| orca 專案名 | `orca_project` | `~/orca/projects/` 下的目錄名,例如 `food-delivery`。 | repo 名 |
+| GitHub repo | `github_repo` | GitHub 上的 repo,以 ssh url 表示,例如 `zawachu-cloud/food_delivery`。 | repo 名 |
+| config 名 | `config_name` | `~/.config/` 下放本機機密的目錄名,例如 `food_delivery`。 | repo 名 |
 
 ## 關係
 
 - 一項任務在 pipeline 裡拆成多個子項目,每個子項目有多個小功能切片。
 - 每個小功能切片在驗證入口寫測試。
+- 一個專案有一個 orca 專案名、一個 GitHub repo,以及零或一個 config 名。三者可以不同(food-delivery:orca 專案名 `food-delivery`,GitHub repo 與 config 名都是 `food_delivery`),所以不要用「repo 名」泛指其中任何一個。
 
 ## 曾經混用
 
-(尚無)
+「repo 名」曾同時指 GitHub repo、orca 專案目錄名與 `~/.config/` 子目錄名(orca-setup.sh 註解、`/orca-onboard`)。2026-12-24 zawa 定案拆成上面三個詞,不再單獨說「repo 名」。

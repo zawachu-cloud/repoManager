@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Orca 建立工作樹時執行：把本資料夾內的本機設定檔（不進 git）symlink 到工作樹根目錄。
-# 放置規則：~/.config/<repo>/orca-setup.sh，與該 repo 的本機設定檔放在同一資料夾。
-# 用法：bash ~/.config/<repo>/orca-setup.sh [工作樹路徑，預設目前目錄]
-# 由 repoManager /orca-onboard skill 複製到 ~/.config/<repo>/；本檔為通用範本，不需逐 repo 改。
+# 放置規則：~/.config/<config 名>/orca-setup.sh，與該專案的本機設定檔放在同一資料夾（config 名見 repoManager docs/glossary.md）。
+# 用法：bash ~/.config/<config 名>/orca-setup.sh [工作樹路徑，預設目前目錄]
+# 由 repoManager /orca-onboard skill 複製到 ~/.config/<config 名>/；本檔為通用範本，不需逐專案改。
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$(basename "${BASH_SOURCE[0]}")"

@@ -16,7 +16,7 @@
 已驗證(2026-11-18):從 `/tmp` 用 default agent、從 `~/proj/my/stocktake` 用 `code` agent,都讀得到 `USER.md`。
 
 - 改規則:直接改 `rules/*.md`,symlink 讓下一個 session 立刻生效,不需要 sync。
-- 換機器:clone repoManager 後執行 `scripts/link-rules.sh`(冪等,不覆蓋非 symlink 的同名檔)。
+- 換機器:由 `scripts/bootstrap_machine.py` 執行 `scripts/link-rules.sh`(冪等,不覆蓋非 symlink 的同名檔),步驟見 `docs/new-machine.md`。
 - 若設定 `chat.disableInheritingDefaultResources=true`,自建 agent 就不會載入,需在 agent 的 `resources` 加 `file://~/.kiro/steering/**/*.md`。
 
 ## 2. 資料流(完整版)
@@ -114,21 +114,7 @@ ai_session_export 用**狀態檔**(預設在 `~/.local/share/ai-session-export/`
 
 gitleaks 有命中時,cron **不備份**並以 exit 2 結束,看 `logs/gitleaks-last.json`(原值已遮蔽),到 `redact.py` 補規則後 `--full` 重匯。
 
-**換電腦**:
-
-```bash
-mkdir -p ~/orca/projects ~/proj/my
-git clone git@github.com:zawachu-cloud/repoManager.git ~/orca/projects/repoManager
-git clone git@github.com:zawachu-cloud/ai_session_export.git ~/proj/my/ai_session_export
-git clone git@github.com:zawachu-cloud/private_session_data.git ~/proj/my/private_session_data
-# 放回 ~/proj/my/age.txt(chmod 600)
-cd ~/proj/my/ai_session_export && python3 -m venv .venv && .venv/bin/pip install -e .
-python3 ~/orca/projects/repoManager/scripts/session_archive.py restore
-~/orca/projects/repoManager/scripts/link-rules.sh
-# 重裝 crontab 那一行(見上表)
-```
-
-舊電腦處理掉前,先跑一次 `scripts/session-export.sh`,確認最後的對話已備份。
+**換電腦**:步驟見 `docs/new-machine.md`。兩台並行時只能一台跑備份 cron(`session_archive.py backup` 會刪掉對方的 blob 並覆寫 manifest);還原對話存檔的指令在該文件的「搬家時額外步驟」。
 
 ### 4b. 語意搜尋(第 3 階段實作)
 
@@ -152,7 +138,7 @@ python3 ~/orca/projects/repoManager/scripts/session_archive.py restore
 
 選 4b:準確度最好,建索引慢只影響第一次(之後每天增量)。0.6b 沒有大失誤,是換低階電腦時的備案。已知弱點:用很不同的說法描述技術事件(例如把「ETL 追補」說成「補跑歷史資料的批次」)會掉到 10 名左右,換個說法再查。
 
-**換電腦**:裝 Ollama(下載官方 `ollama-linux-amd64.tar.zst` 解壓到 `~/.local/opt/ollama`,複製 `~/.config/systemd/user/ollama.service`,`loginctl enable-linger`)→ `ollama pull qwen3-embedding:4b` → clone semantic-search-skill 並建 venv → `scripts/semantic_search.py index`(約 25 分鐘)。
+**換電腦**:新電腦預設不裝 Ollama。要用 `/recall` 時,照 `docs/new-machine.md`「搬家時額外步驟」的第 4 點。
 
 ### 4c. 自動記憶(第 4 階段實作)
 
@@ -191,5 +177,6 @@ python3 ~/orca/projects/repoManager/scripts/session_archive.py restore
 
 ## 6. 未決事項
 
-- `age.txt` 的異地保存方式(zawa 決定)。
-- 換電腦前要先跑一次匯出,確認最後幾天的對話進了存檔(`~/.kiro/sessions/` 不會跟著走)。
+- `age.txt` 的異地保存方式(zawa 決定)。新電腦可經 secrets bundle 取得(見 `docs/new-machine.md`),但 bundle 用完即刪,不算保存。
+- 搬家(舊電腦不再用)前要先跑一次匯出,確認最後幾天的對話進了存檔(`~/.kiro/sessions/` 不會跟著走),見 `docs/new-machine.md`「搬家時額外步驟」。
+- 兩台並行時的多機對話備份(`session_archive.py` 兩台互刪 blob)尚未解決,目前只能一台跑備份 cron。
