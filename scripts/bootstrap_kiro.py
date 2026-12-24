@@ -19,10 +19,14 @@ SKIP_AGENTS = {"code-lab.json"}  # a per-repo template (repo-standard §5b), not
 LINK_RULES_TIMEOUT = 60
 
 
-def copy_new(src: Path, dest: Path) -> None:
-    """Copy `src` to `dest`, failing if `dest` exists."""
+def copy_new(src: Path, dest: Path, mode: int | None = None) -> None:
+    """Copy `src` to `dest`, failing if `dest` exists. With `mode`, the file is created with exactly that
+    mode from the start (O_EXCL, then fchmod against umask); without it the default 666 & ~umask applies."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with open(src, "rb") as reader, open(dest, "xb") as writer:
+    fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666 if mode is None else mode)
+    with open(src, "rb") as reader, os.fdopen(fd, "wb") as writer:
+        if mode is not None:
+            os.fchmod(writer.fileno(), mode)
         shutil.copyfileobj(reader, writer)
 
 
@@ -49,26 +53,28 @@ def restore_agents(home: Path, report: Report, templates: Path = TEMPLATES_KIRO)
         if src.name in SKIP_AGENTS:
             continue
         label, dest = f"agents/{src.name}", home / ".kiro" / "agents" / src.name
-        if not (dest.exists() or dest.is_symlink()):
-            copy_new(src, dest)
-            report.say("已複製", label)
-        elif _load_json(dest) is not None and _load_json(dest) == _load_json(src):
-            report.say("相同", label)
-        else:
-            report.todo(f"{label} 內容不同,未覆蓋")
+        with report.guard(label):
+            if not (dest.exists() or dest.is_symlink()):
+                copy_new(src, dest)
+                report.say("已複製", label)
+            elif _load_json(dest) is not None and _load_json(dest) == _load_json(src):
+                report.say("相同", label)
+            else:
+                report.todo(f"{label} 內容不同,未覆蓋")
 
 
 def restore_skills(home: Path, report: Report, templates: Path = TEMPLATES_KIRO) -> None:
     for src in sorted(p for p in (templates / "skills").rglob("*") if p.is_file()):
         rel = src.relative_to(templates / "skills")
         label, dest = f"skills/{rel}", home / ".kiro" / "skills" / rel
-        if not (dest.exists() or dest.is_symlink()):
-            copy_new(src, dest)
-            report.say("已複製", label)
-        elif dest.is_file() and dest.read_bytes() == src.read_bytes():
-            report.say("相同", label)
-        else:
-            report.todo(f"{label} 內容不同,未覆蓋")
+        with report.guard(label):
+            if not (dest.exists() or dest.is_symlink()):
+                copy_new(src, dest)
+                report.say("已複製", label)
+            elif dest.is_file() and dest.read_bytes() == src.read_bytes():
+                report.say("相同", label)
+            else:
+                report.todo(f"{label} 內容不同,未覆蓋")
 
 
 def link_rules(home: Path, report: Report) -> None:

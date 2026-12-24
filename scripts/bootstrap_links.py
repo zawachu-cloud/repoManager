@@ -8,7 +8,7 @@ from pathlib import Path
 
 from bootstrap_kiro import copy_new
 from bootstrap_report import Report
-from machine_repos import RepoEntry
+from machine_repos import RepoEntry, is_secret_filename
 
 SETUP_SCRIPT = "orca-setup.sh"
 SETUP_TIMEOUT = 60
@@ -34,10 +34,10 @@ def link_secrets(entry: RepoEntry, home: Path, report: Report, template: Path = 
         return
     script = config / SETUP_SCRIPT
     if not _exists(script):
-        copy_new(template, script)
-        script.chmod(0o700)
+        copy_new(template, script, mode=0o700)
         report.say("已複製", f".config/{entry.config_name}/{SETUP_SCRIPT}")
-    files = sorted(p for p in config.iterdir() if p.is_file() and p.name != SETUP_SCRIPT)
+    files = sorted(p for p in config.iterdir()
+                   if p.is_file() and p.name != SETUP_SCRIPT and is_secret_filename(p.name))
     pending = [p for p in files if not _links_to(clone / p.name, p)]
     wrong_links = [p for p in pending if (clone / p.name).is_symlink()]
     for path in wrong_links:

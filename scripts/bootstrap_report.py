@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+from contextlib import contextmanager
 from pathlib import Path
 
 from machine_repos import RepoEntry
@@ -20,6 +21,15 @@ class Report:
         """Something zawa has to handle by hand; printed now and again in the final summary."""
         self.todos.append(text)
         print(f"需處理:{text}")
+
+
+    @contextmanager
+    def guard(self, label: str):
+        """An OSError inside the block becomes one 需處理 item (no path or content), and the run goes on."""
+        try:
+            yield
+        except OSError as exc:
+            self.todo(f"{label} 失敗:{exc.strerror or type(exc).__name__}")
 
 
 REQUIRED_TOOLS = ["git", "age", "age-keygen", "python3", "kiro-cli", "gitleaks", "crontab"]
@@ -51,7 +61,7 @@ def print_summary(report: Report, entries: list[RepoEntry]) -> None:
     else:
         print("\n== 無需處理 ==")
     print("\n== 剩餘手動步驟 ==")
-    print("1. orca UI:替有 config_name 的專案加 setup hook,指令:")
+    print("1. orca UI:替有 config 名的專案加 setup hook,指令:")
     for entry in entries:
         if entry.config_name:
             print(f'   {entry.orca_project}: bash ~/.config/{entry.config_name}/orca-setup.sh "$ORCA_WORKTREE_PATH"')

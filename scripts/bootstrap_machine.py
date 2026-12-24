@@ -40,7 +40,7 @@ def ensure_clone(entry: RepoEntry, projects: Path, report: Report) -> None:
     if not dest.exists() and not dest.is_symlink():
         projects.mkdir(parents=True, exist_ok=True)
         try:
-            proc = _git("clone", "--quiet", entry.github_repo, str(dest), timeout=NETWORK_TIMEOUT)
+            proc = _git("clone", "--quiet", "--", entry.github_repo, str(dest), timeout=NETWORK_TIMEOUT)
         except subprocess.TimeoutExpired:
             report.todo(f"{entry.orca_project} clone 失敗(逾時),請確認 ssh key 已加到 GitHub")
             return
@@ -53,7 +53,7 @@ def ensure_clone(entry: RepoEntry, projects: Path, report: Report) -> None:
     if origin.returncode != 0:
         report.todo(f"{entry.orca_project} 已存在但不是 git clone(或沒有 origin),未動")
     elif origin.stdout.strip() != entry.github_repo:
-        report.todo(f"{entry.orca_project} 的 origin 與清單的 github_repo 不同,未動")
+        report.todo(f"{entry.orca_project} 的 origin 與清單的 GitHub repo 不同,未動")
     else:
         report.say("已存在", entry.orca_project)
 
@@ -70,14 +70,19 @@ def main(argv=None) -> int:
     report = Report()
     projects = Path.home() / "orca" / "projects"
     for entry in entries:
-        ensure_clone(entry, projects, report)
+        with report.guard(f"{entry.orca_project} clone"):
+            ensure_clone(entry, projects, report)
     home = Path.home()
     restore_agents(home, report)
     restore_skills(home, report)
-    link_rules(home, report)
+    with report.guard("link-rules.sh"):
+        link_rules(home, report)
     for entry in entries:
-        link_secrets(entry, home, report)
-        link_proj_my(entry, home, report)
+        with report.guard(f"{entry.orca_project} 的機密連結"):
+            link_secrets(entry, home, report)
+        if entry.proj_my_name:
+            with report.guard(f"~/proj/my/{entry.proj_my_name}"):
+                link_proj_my(entry, home, report)
     check_tools(home, report)
     print_summary(report, entries)
     return 1 if report.todos else 0

@@ -115,7 +115,9 @@ class BootstrapTestCase(unittest.TestCase):
 
     def run_bootstrap(self, extra_env=None):
         env = {"PATH": str(self.bin), "HOME": str(self.home), "TMPDIR": str(self.root / "tmp"),
-               "GIT_CONFIG_NOSYSTEM": "1", "PYTHONDONTWRITEBYTECODE": "1", **(extra_env or {})}
+               "GIT_CONFIG_NOSYSTEM": "1", "PYTHONDONTWRITEBYTECODE": "1",
+               "MACHINE_REPOS_ALLOW_LOCAL": "1",  # project urls are local bare repos (a real list needs ssh urls)
+               **(extra_env or {})}
         return subprocess.run([sys.executable, str(self.src / "scripts/bootstrap_machine.py"),
                                "--repos", str(self.list_file)], capture_output=True, text=True,
                               env=env, timeout=120, stdin=subprocess.DEVNULL)
@@ -172,7 +174,7 @@ class CloneTest(BootstrapTestCase):
         self.set_list(("hr", self.make_remote("hr"), "-", "-"))
         result = self.run_bootstrap()
         self.assertIn("需處理:hr", result.stdout)
-        self.assertIn("origin", result.stdout)
+        self.assertIn("origin 與清單的 GitHub repo 不同", result.stdout)
         self.assertEqual(self.git("-C", str(self.projects / "hr"), "remote", "get-url", "origin"), other)
 
     def test_failed_clone_is_reported_and_the_next_project_is_still_cloned(self):
@@ -408,6 +410,7 @@ class SummaryTest(CompleteMachineTestCase):
         result = self.run_bootstrap()
         out = result.stdout
         self.assertIn("剩餘手動步驟", out)
+        self.assertIn("替有 config 名的專案加 setup hook", out)
         self.assertIn('bash ~/.config/food_delivery/orca-setup.sh "$ORCA_WORKTREE_PATH"', out)
         self.assertIn("0 8 * * 1 kiro-cli update --non-interactive", out)
         self.assertIn("ai_session_export", out)

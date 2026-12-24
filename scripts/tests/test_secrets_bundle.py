@@ -64,14 +64,16 @@ class BundleTestCase(unittest.TestCase):
         path.chmod(mode)
         return path
 
-    def run_cli(self, home, *args):
+    def run_cli(self, home, *args, umask=None):
         env = {**os.environ, "HOME": str(home), "TMPDIR": str(self.root / "tmp")}
         return subprocess.run(["python3", str(SCRIPT), *args], capture_output=True, text=True,
-                              env=env, timeout=60, stdin=subprocess.DEVNULL)
+                              env=env, timeout=60, stdin=subprocess.DEVNULL,
+                              preexec_fn=(lambda: os.umask(umask)) if umask is not None else None)
 
-    def export(self, home=None, *extra, out=None):
+    def export(self, home=None, *extra, out=None, recipient=None, umask=None):
         return self.run_cli(home or self.home, "export", "--out", str(out or self.out),
-                            "--recipient", self.recipient, "--repos", str(self.list_file), *extra)
+                            "--recipient", recipient or self.recipient, "--repos", str(self.list_file),
+                            *extra, umask=umask)
 
     def bundle_members(self, path=None):
         """Decrypt the bundle in memory and return {name: (bytes, mode)}."""
@@ -132,6 +134,16 @@ class ExportExclusionTest(BundleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(set(self.bundle_members()), {"config/hr/.env.prod"})
 
+    def test_only_whitelisted_file_names_are_bundled(self):
+        keep = [".env", ".env.prod", ".env.dev_2", "orca-setup.sh"]
+        drop = [".env~", ".env.old", ".env.orig", ".env.swp", ".env.bak", ".env.bak-1", ".env.prod.bak.2",
+                ".env.my-prod", ".envrc", "notes.txt", "orca-setup.sh.bak"]
+        for name in keep + drop:
+            self.put(self.home, f".config/hr/{name}", "V\n")
+        result = self.export()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(self.bundle_members()), {f"config/hr/{n}" for n in keep})
+
     def test_config_not_in_the_list_is_not_bundled(self):
         self.put(self.home, ".config/hr/.env.prod", "HR\n")
         self.put(self.home, ".config/jira/.env", "JIRA_TOKEN_VALUE\n")
@@ -172,11 +184,53 @@ class ExportGuardsTest(BundleTestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(self.out.read_bytes(), b"PRECIOUS")
 
+    def test_dangling_symlink_as_out_is_refused_and_its_target_is_not_created(self):
+        target = self.root / "out" / "nowhere.age"
+        self.out.symlink_to(target)
+        self.put(self.home, ".config/hr/.env.prod", "HR\n")
+        result = self.export()
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(self.out.is_symlink())
+        self.assertFalse(target.exists())
+
     def test_bad_list_exits_2_and_writes_nothing(self):
         self.list_file.write_text("only three fields\n", encoding="utf-8")
         result = self.export()
         self.assertEqual(result.returncode, 2)
         self.assertFalse(self.out.exists())
+
+    def test_list_with_a_dash_github_repo_exits_2_and_writes_nothing(self):
+        self.list_file.write_text("hr --upload-pack=x hr hr\n", encoding="utf-8")
+        result = self.export()
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(self.out.exists())
+
+
+class ExportOutputFileTest(BundleTestCase):
+    def test_out_file_is_created_with_mode_600_even_with_umask_0(self):
+        self.put(self.home, ".config/hr/.env.prod", "HR\n")
+        result = self.export(umask=0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.out.stat().st_mode & 0o777, 0o600)
+
+    def test_failed_encryption_exits_2_and_leaves_no_out_file_or_temp_file(self):
+        self.put(self.home, ".config/hr/.env.prod", "SECRET_VALUE_123\n")
+        result = self.export(recipient="not-an-age-recipient")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(list(self.out.parent.iterdir()), [])
+        self.assertNotIn("SECRET_VALUE_123", result.stdout + result.stderr)
+
+    def test_failed_encryption_does_not_touch_a_file_that_appeared_at_the_out_path(self):
+        # --out names an existing file: refused before anything is created, so it is never removed.
+        self.out.write_bytes(b"PRECIOUS")
+        result = self.export(recipient="not-an-age-recipient")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.out.read_bytes(), b"PRECIOUS")
+
+    def test_missing_out_directory_exits_1_without_a_traceback(self):
+        result = self.export(out=self.root / "no-such-dir" / "b.age")
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 class ImportTestCase(BundleTestCase):
@@ -189,9 +243,9 @@ class ImportTestCase(BundleTestCase):
         self.put(self.home, ".kiro/settings/cli.json", "{}\n", 0o644)
         self.assertEqual(self.export().returncode, 0)
 
-    def do_import(self, home, *extra, bundle=None):
+    def do_import(self, home, *extra, bundle=None, umask=None):
         return self.run_cli(home, "import", str(bundle or self.out), "--identity", str(self.identity),
-                            "--repos", str(self.list_file), *extra)
+                            "--repos", str(self.list_file), *extra, umask=umask)
 
     def mode(self, path):
         return path.stat().st_mode & 0o777
@@ -271,6 +325,8 @@ class ImportRejectionTest(ImportTestCase):
                 info.type, info.size = kind, (len(data) if kind == tarfile.REGTYPE else 0)
                 if kind == tarfile.SYMTYPE:
                     info.linkname = "/etc/passwd"
+                if kind == tarfile.LNKTYPE:
+                    info.linkname = "config/hr/.env.prod"
                 tar.addfile(info, io.BytesIO(data) if kind == tarfile.REGTYPE else None)
         path = self.root / "evil.age"
         subprocess.run(["age", "-r", self.recipient, "-o", str(path)], input=buf.getvalue(), check=True)
@@ -298,6 +354,21 @@ class ImportRejectionTest(ImportTestCase):
     def test_directory_member_is_rejected(self):
         self.assertRejects(self.evil_bundle(("config/hr/.env.d", b"", tarfile.DIRTYPE)))
 
+    def test_hardlink_member_is_rejected(self):
+        self.assertRejects(self.evil_bundle(("config/hr/.env.dev", b"", tarfile.LNKTYPE)))
+
+    def test_duplicate_member_rejects_the_whole_bundle(self):
+        self.assertRejects(self.evil_bundle(("config/hr/.env.prod", b"EVIL\n", tarfile.REGTYPE)))
+
+    def test_member_name_with_control_characters_is_rejected(self):
+        self.assertRejects(self.evil_bundle(("config/hr/.env.prod\nFAKE", b"x", tarfile.REGTYPE)))
+        self.assertRejects(self.evil_bundle(("config/hr/.env.\x1b[31m", b"x", tarfile.REGTYPE)))
+
+    def test_backup_and_editor_file_names_are_rejected_like_on_export(self):
+        for name in (".env~", ".env.old", ".env.orig", ".env.swp", ".env.prod.bak.1", ".envrc"):
+            with self.subTest(name=name):
+                self.assertRejects(self.evil_bundle((f"config/hr/{name}", b"x", tarfile.REGTYPE)))
+
     def test_path_outside_the_three_allowed_kinds_is_rejected(self):
         self.assertRejects(self.evil_bundle(("home/.bashrc", b"x", tarfile.REGTYPE)))
         self.assertRejects(self.evil_bundle(("config/hr/notes.txt", b"x", tarfile.REGTYPE)))
@@ -317,6 +388,16 @@ class ImportDecryptFailureTest(ImportTestCase):
                               "--repos", str(self.list_file))
         self.assertEqual(result.returncode, 2)
         self.assertEqual(snapshot(self.root), before)
+        self.assertNotIn("SECRET_VALUE_123", result.stdout + result.stderr)
+
+    def test_age_error_message_is_shown_to_the_user(self):
+        self.put(self.home, ".config/hr/.env.prod", "SECRET_VALUE_123\n")
+        self.export()
+        other = self.keys / "other.txt"
+        subprocess.run(["age-keygen", "-o", str(other)], check=True, capture_output=True)
+        result = self.run_cli(self.make_home("new"), "import", str(self.out), "--identity", str(other),
+                              "--repos", str(self.list_file))
+        self.assertIn("age:", result.stderr)
         self.assertNotIn("SECRET_VALUE_123", result.stdout + result.stderr)
 
     def test_corrupted_bundle_exits_2_and_writes_nothing(self):
@@ -342,6 +423,16 @@ class ImportListAndDirTest(ImportTestCase):
         result = self.do_import(new)
         self.assertEqual(result.returncode, 2)
         self.assertEqual(snapshot(self.root), before)
+
+    def test_new_config_dir_is_700_even_with_a_restrictive_or_open_umask(self):
+        self.populate_old_home()
+        for umask in (0o077, 0o000):
+            with self.subTest(umask=oct(umask)):
+                new = self.make_home(f"new{umask}")
+                result = self.do_import(new, umask=umask)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.mode(new / ".config/hr"), 0o700)
+                self.assertEqual(self.mode(new / ".config/hr/.env.prod"), 0o600)
 
     def test_existing_wide_config_dir_keeps_its_mode_and_gets_a_warning(self):
         self.populate_old_home()
