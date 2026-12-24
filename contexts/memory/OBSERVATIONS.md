@@ -390,3 +390,21 @@ Date: 2026-12-23
 🟡 Medium: [專案狀態] hr_db /ledger 寫入 prod 後,audit_logs 現在會有對應 create 筆數(v1.33.0 的 DB audit trigger),流程多一步核對稽核筆數,261207 稽核缺口已解。12/18~12/22 的收支已記完。
 🟢 Low: [決策] hr_db 記帳:匯款手續費沒打統編,zawa 自己吸收不記帳。Uber Eats 平台服務費的發票按週開,兩週 Uber 費用相加才等於對帳單服務費,行銷優惠兌換費用算在行銷欄不在服務費,所以發票可記 received。
 🟢 Low: [專案狀態] ansible 盤點 PHP 版本:建站 playbook 寫死 8.4,例行部署不檢查版本,只有 backstage 有版本變數。AI 建議部署前只檢查不升級、版本統一成每專案一個變數,zawa 回覆未見。
+
+Date: 2026-12-24
+
+🟡 Medium: [專案狀態] psapi-dotnet v1.7.1(BU00QA-5224):/Ups/Deposit 與 /Ups/PmcDeposit 查進行中活動時加 rank_type=14(Pcoin),同遊戲的錦標賽、紅包、寶箱不再影響有效期限與錢包到期時間。CreateEvent 的重複檢查先不動,等父卡 BU00QA-5156 定互斥規則。走主線發版,不開 hotfix。
+🟡 Medium: [經驗] 查詢加新篩選條件前,先唯讀盤點既有資料會不會被排掉。BU00QA-5224 發版前查 dev 與 QA,COIN 活動的 rank_type 全是 14,才確認上線後不會有活動無法儲值。prod 沒查,要維運或有權限的人跑。
+🟡 Medium: [專案狀態] psapi-dotnet v1.7.2:/Ups/Deposit 的 rate 為負數、NaN、Infinity 回 status 7;amount 大於 ulong 上限除以 100 回 7;換算結果超出 ulong 回 status 5。float 精度不處理(最多差 1 cent,改 double 要先跟商戶對齊)。UpsRepository.cs 由 838 行拆成 5 個 partial 檔,dev 驗證通過,規格書沒列 /Ups/* 所以不改。
+🟡 Medium: [待辦] psapi-dotnet 拆 UpsRepository 時發現三個既有問題未修:GetUpsLog 的 JOIN 少一個 `=`、exptm 取 occur_time、CreateEvent 的 rate 沒驗範圍(負數或超過 65535 會讓之後每次儲值失敗)。三者都會改變對外回應,是否開單等 zawa 回覆。
+🟡 Medium: [經驗] /pipeline 發版前的審查若派 planner,它沒有 shell,跑不了 git、build、test,tag report 只能寫成草稿。要交給 code 補跑數字、改標可發版,再合 master 打 tag。tag 後才發現 report 的小筆誤,不為它多一個 docs commit。
+🟡 Medium: [決策] psapi-dotnet 新增 docs/請求簽章RD設定指南.md,給 game server RD 與 host server RD。out_enabled 由 GameAPI 的 auth/logout 與 GS 的 bet/result 共用,順序必須是 GS 先上線簽章、再開 out_enabled,商戶最後才改強制驗章。重跑 v1.7.0.sql 範例的 ON DUPLICATE KEY UPDATE 會把已開線路寫回 0,換 secret 只能用 UPDATE。
+🟡 Medium: [發現] psapi-dotnet 的 REQUEST-BODY-READ-FAILED 是 Warn,卻走 exception logger,NLog 該規則 minlevel=Error,所以一直寫不出來。其他 6 個簽章 marker 正常。general 的 Error 只進當天 log,不進 exception/。建議改用 general logger,寫進下一個未 tag 條目,待 zawa 回 yes。
+🟡 Medium: [決策] dbUpgrade(RD01-6342):維運堅持同一台 MySQL 的所有庫一起升級,zawa 折衷為一次只做一台、先做 Stage,不再一次提供多區步驟。stage-xin-db、prod-event-db 先不管;連線套件相容性先不處理,上線有問題再解。統一化後是否觀察 14 天再升級(A)或同次做(B),zawa 回「不懂」,待用白話再問。
+🟡 Medium: [專案狀態] dbUpgrade 新增 Stage 只讀收集腳本 docs/261224-stage-collect.sh 與維運說明,未 commit。收庫清單、結構檔、EVENT、帳號與 DEFINER(不收密碼 hash)、全域設定、8.0 相容掃描(保留字 27 個)。lab 5.7 斷言全過。審查必修:my.cnf 剔除要涵蓋 pass、pas 這類縮寫選項,補不鎖表驗證,未驗證的「2 倍空間」要標待驗證。
+🟡 Medium: [決策] dbUpgrade 首次改用 orca:主 clone 仍留 ~/proj/db/dbUpgrade,不搬 orca/projects。.env 單一來源放 ~/.config/dbupgrade/(小寫),主 clone 與 worktree 都用 symlink,補了 orca-setup.sh 與 .env.example(只列 13 個 key)。原本沒有 remote,現已設公司 GitLab private remote,推送前掃過歷史無機密。orca UI 的 setup hook 要 zawa 自己填。
+🟢 Low: [決策] repoManager 的 USER.md 補一行 orca 本機機密通用規則(真實 .env 放 ~/.config/<repo>/,其餘用 symlink),AGENTS.md 補列 /orca-onboard。zawa 同意 /orca-onboard 先留在 repoManager,不搬到全域 skills。
+🟡 Medium: [偏好] hr_db /ledger 記 Uber Eats 撥款時,zawa 說訂單筆數太細,說明欄不寫「（N 筆）」,與先前格式不同。入帳日 zawa 直接給,AI 不推算。AI 要先把格式差異講清楚再讓他確認。
+🟡 Medium: [決策] hr_db「匯入銀行 3 萬」視為現金存進銀行,記成對沖轉帳兩筆(cash out、bank in,is_transfer=true),說明「存現金進銀行」,不計入收支總匯。這不在 /ledger 標準規則內,AI 沿用 12/15 前例並先請 zawa 確認來源。
+🟢 Low: [發現] hr_db docs/schema.md 停在 0054,live DB 的 app_schema_version() 已是 0056。AI 在 hr 本機找不到 0056 的 migration,原因是本機 hr 落後遠端。要不要重產文件與查 0056 來源,待 zawa 回覆。
+🟡 Medium: [偏好] 回覆語言漂成英文又再犯:12/24 psapi-dotnet 的 BU00QA-5224 與 sign-to-gs 兩個 orchestrator session,在 subagent 通知後的幾則回覆是英文。長 session 與通知後的下一則最容易漂,送出前要檢查是繁體中文。
