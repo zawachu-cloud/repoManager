@@ -33,7 +33,7 @@
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
 - `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:新增台灣鱸魚、魷魚改名刻花魷魚、成本與毛利文件 docs/costs.md;待確認版面、鱸魚產地與 logo 向量。
-- `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:聖誕活動(12/19~12/27)LINE 集點卡加倍、發布包流程、logo 不可改、缺資訊先問 zawa。
+- `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:櫃台 A4 立牌(LINE 加好友與 Google 評論 QR,評論不送贈品)、發布包流程、logo 不可改、缺資訊先問 zawa。
 - `ansible`:遊戲服務 Ansible 部署。近期:v1.0.29 backstage 部署呼叫 `/recreate_connection` 帶 `X-Recreate-Token`(prod 由維運向 RD 取得 token),一併打包 gameapi NLog.config log 換行過濾;backstage、gameapi 的 migration 寫版本順序待修。
 - `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:v1.6.0.2 Telegram 網址不落 log(BU00QA-5219)、v1.6.0.1 通知通道依環境設定、PQC 評估卡(RD01-7312)結論為不改程式。
 - `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。近期:規劃改走 Athena(Iceberg),規劃文件在 doc/feature/,待 zawa 回覆 9 題。
