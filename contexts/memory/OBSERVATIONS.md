@@ -408,3 +408,21 @@ Date: 2026-12-24
 🟡 Medium: [決策] hr_db「匯入銀行 3 萬」視為現金存進銀行,記成對沖轉帳兩筆(cash out、bank in,is_transfer=true),說明「存現金進銀行」,不計入收支總匯。這不在 /ledger 標準規則內,AI 沿用 12/15 前例並先請 zawa 確認來源。
 🟢 Low: [發現] hr_db docs/schema.md 停在 0054,live DB 的 app_schema_version() 已是 0056。AI 在 hr 本機找不到 0056 的 migration,原因是本機 hr 落後遠端。要不要重產文件與查 0056 來源,待 zawa 回覆。
 🟡 Medium: [偏好] 回覆語言漂成英文又再犯:12/24 psapi-dotnet 的 BU00QA-5224 與 sign-to-gs 兩個 orchestrator session,在 subagent 通知後的幾則回覆是英文。長 session 與通知後的下一則最容易漂,送出前要檢查是繁體中文。
+
+Date: 2026-12-28
+
+🟡 Medium: [偏好] psapi-dotnet BU00QA-5224:zawa 說「只想修 bug,沒有要修當初的定義」,所以 /Ups/Log 只修 JOIN 少的 `=`,exptm 維持等於 dtm 不動。CreateEvent 的 rate 限 1~65535(0 也擋),他選嚴格版。
+🟡 Medium: [決策] psapi-dotnet v1.7.4:CreateEvent 多步寫入加交易。遊戲端交易先寫,後台 event_list 在 commit 前寫,最後才 commit 遊戲端。commit 失敗才用 event_id 補刪後台列,補刪失敗寫 UPS-CREATEEVENT-COMPENSATE-FAILED。
+🟡 Medium: [專案狀態] go-accounting-etl RD01-7379 v1.1.20(HK2-G1 的 1213 死鎖與 1205 等鎖逾時):寫入交易改 READ COMMITTED(啟動檢查 binlog 為 ROW/MIXED,否則退回並 WARN)、程式內兩把鎖、補算拆成 1m/2m/3m、1Min Job 遇鎖重試、log 補表名與時段。驗收 7 天含月初。
+🔴 High: [經驗] 查資料庫鎖衝突,先看 DELETE、INSERT...SELECT 的條件欄位有沒有索引。REPEATABLE-READ 下無索引的全表掃描會鎖整張表。go-accounting-etl 的 26 張表有 20 張沒有時間索引,補算一次 DELETE 約 15 秒,是 1205 的根因。
+🟡 Medium: [決策] go-accounting-etl 新增 20 個時間索引,分兩批(5 張小時表加 win_times 先做,其餘 14 張)。要先停 ETL、離峰、一次一句、lock_wait_timeout=5。SQL 檔的 ALTER 全註解,整檔匯入不會執行。dev/QA 已建成功,資料量太小,不能估正式耗時。
+🟡 Medium: [偏好] 回覆 Jira 給維運時,zawa 不要把「要不要做」丟給維運決定,RD 要先給建議與結論,維運只負責執行與提供資料(表大小、binlog_format)。他嫌索引總耗時長,AI 拆解固定開銷與實際影響後,他維持原方案。
+🟡 Medium: [決策] go-accounting-etl 新增 /deliver-release skill:把 tag 版 tar.gz(暫存 worktree 跑 make package)、sha256、該版新增的 deploy/sql、RELEASE_NOTE 複製到 /mnt/d/release/go-accounting-etl/<版號>/。只在本機,不發佈 publish server。zawa 指定每版一個目錄,與 ansible 不同。
+🟡 Medium: [發現] go-accounting-etl 的 dev DB 密碼明文在 AGENTS.md、skill、測試檔、整合測試腳本,git 歷史 8 個 commit 也有。aux 查 ~/.config 的 .env 時又把含密碼的註解行印出。已開單 remove-plaintext-db-password,是否換密碼待 zawa 決定。
+🔴 High: [約束] repoManager 兩台電腦並用時,新電腦不能跑每日對話備份與 heartbeat。session_archive.py 會刪 private_session_data 內本機沒有的加密檔並覆寫 manifest,舊電腦備份會被蓋掉。新電腦的對話不進記憶,/recall 也不能用。多機備份要另外設計。
+🟡 Medium: [決策] repoManager 新電腦建置(docs/new-machine.md,已合 main):舊電腦 secrets_bundle.py export 成 age 密語檔(含 age.txt),新電腦 import 後跑 bootstrap_machine.py,清單在 scripts/machine-repos.txt。只搬 GitHub 個人專案,公司 GitLab 專案與 Jira 憑證不搬。真實環境尚未跑過。
+🟡 Medium: [決策] repoManager 名詞表定案三詞:orca 專案名、GitHub repo、config 名,不再泛稱 repo 名。food-delivery(orca 專案名)與 food_delivery(config 名)拼法不同,~/.config 照 config 名。zawa 先回「不懂」,AI 用表格與例子重講後他才同意。
+🟡 Medium: [專案狀態] hr v1.34.1:發佈班表「發佈到」最早可選日,由上次發佈日隔天改為上次發佈那天,可只重發已發佈範圍內的異動。已發佈日期不倒退,只改前端,不動 DB 與 Edge Function。排班頁提示文字沒有自動測試,靠人工核對。
+🟡 Medium: [決策] hr_db /ledger:品名「豆腐」「菇」之後一律寫成「好運通-豆腐」「好運通-菇」,規則記進 skill(SKILL.md 尚未 commit)。12/25 不算銀行營業日,LINE Pay 入帳日順延到 12/29。稽核比對的型別寫錯時整批 rollback,庫內沒殘留,修好後重跑只寫一次。
+🟡 Medium: [專案狀態] dbUpgrade Stage 收集腳本審查後修正:my.cnf 依選項名稱剔機密(選項檔接受 pass=、pas= 縮寫,不能只比對 password),mysqldump 加 --set-gtid-purged=OFF 與 utf8mb4,說明改成「dump 期間 DDL 會等待」,「2 倍空間」標待驗證。lab 重跑 230 項全過。
+🟢 Low: [流水] repoManager 的 ~/proj/my/hr、hr_db 舊 clone 已移到 ~/proj/my/_old/,原路徑改成指向 ~/orca/projects/ 的 symlink。zawa 說舊 .env.dev 與 tmp 已過時、不搬,最後的 rm -rf _old 由他自己執行。
