@@ -426,3 +426,21 @@ Date: 2026-12-28
 🟡 Medium: [決策] hr_db /ledger:品名「豆腐」「菇」之後一律寫成「好運通-豆腐」「好運通-菇」,規則記進 skill(SKILL.md 尚未 commit)。12/25 不算銀行營業日,LINE Pay 入帳日順延到 12/29。稽核比對的型別寫錯時整批 rollback,庫內沒殘留,修好後重跑只寫一次。
 🟡 Medium: [專案狀態] dbUpgrade Stage 收集腳本審查後修正:my.cnf 依選項名稱剔機密(選項檔接受 pass=、pas= 縮寫,不能只比對 password),mysqldump 加 --set-gtid-purged=OFF 與 utf8mb4,說明改成「dump 期間 DDL 會等待」,「2 倍空間」標待驗證。lab 重跑 230 項全過。
 🟢 Low: [流水] repoManager 的 ~/proj/my/hr、hr_db 舊 clone 已移到 ~/proj/my/_old/,原路徑改成指向 ~/orca/projects/ 的 symlink。zawa 說舊 .env.dev 與 tmp 已過時、不搬,最後的 rm -rf _old 由他自己執行。
+
+Date: 2026-12-29
+
+🔴 High: [經驗] 排程不能綁固定牆上時間。這台 WSL 約 08:50 才開機,repoManager 的 kiro-cli 更新設在週一 08:00 的 cron,從沒跑過,log 放 /tmp 也留不住。改成每小時檢查,用狀態檔記上次成功,滿期補跑,log 放 ~/.local/state。
+🟡 Medium: [專案狀態] repoManager 新增 scripts/kiro_update.py(commit 12fd752)。cron 每小時 17 分跑 run,距上次成功滿 7 天才執行 `kiro-cli update --non-interactive`(未公開旗標),失敗隔 24 小時重試。status 供 /close-session 步驟 3d 使用,失敗或逾 14 天未成功才提醒。真正裝新版會不會中斷執行中的 session 未驗證,syslog 另有 kiro-cli signal 6 崩潰紀錄。
+🟡 Medium: [決策] dbUpgrade Stage 定案統一化與升級放同一個維護窗。5.7 先統一化,隨即刪 zz_deprecated_get_game_list(不再觀察 14 天,因已查過無應用呼叫、實驗機驗過 rollback),再停寫、dump、搬到另一台新主機(2c/8G/300G)的 8.0。runbook 是 docs/261228-stage-upgrade-runbook.md,停機窗估約 92 分、預留 3 小時,待驗證。
+🟡 Medium: [發現] dbUpgrade 用 Stage 7 庫結構在實驗機實測:轉 utf8mb4 會把 MEDIUMTEXT 升成 LONGTEXT。舊快照腳本只正規化 text→mediumtext,也不比欄位預設值,所以 diff 不為空且漏抓預設值差異。已修腳本,並刻意改壞 3 欄做反向測試,確認舊版抓不到、新版抓得到。
+🟡 Medium: [決策] dbUpgrade 新主機 my.cnf:資源類參數(每連線 buffer、IO threads、page_cleaners、io_capacity)採維運 ~/proj/mysql-cnf 的 2c/8G 範本,行為與耐久性參數照來源。max_connections 暫 800,排窗前 Max_used_connections 須低於 560,切換後出現 ERROR 1040 就回退。thread_pool 的 .dll 在 Linux 載不到,先註解,待維運回覆。
+🟡 Medium: [偏好] 給維運的回覆要精簡。zawa 嫌 dbUpgrade 的回覆太多,自己只去問兩個值(thread_pool 是否啟用、Max_used_connections)。需維運回的事編號列在最前面,長文件等定案再附。
+🟡 Medium: [決策] ai_mkt 元旦活動不辦加倍點數,只發新年貼文(FB、IG、Google 商家,不發 LINE 群發)。理由:聖誕加倍 12/27 才結束,5 天後再加倍會教客人等加倍,元旦本來就客滿。故事只用 zawa 給的事實:客人不喜歡重組肉片,問肉品商後豬肉換原肉、新增牛五花。發布包在 tmp/publish/261231-new-year/。
+🟡 Medium: [偏好] ai_mkt 的營業時間(平日 11:00–14:30、17:00–21:00,假日 11:00–21:00 不休息)是近期才改制,zawa 要持續宣導。之後每篇貼文都附,已寫進 docs/publishing.md(main 8ce46b4)。但假日不休息用一般字級,不要放大。
+🟡 Medium: [發現] hr_db foodpanda 對帳:佣金基礎比交易小計少的差額是塑膠袋費(每單 1 元,計入小計、不抽佣),解開 11/16–11/30 那期的疑問。1~15 日款項 25 號撥,16~月底款項 10 號撥,遇假日順延(12/25 順延到 12/28)。佣金發票已在手就記 received。
+🟢 Low: [專案狀態] hr_db /ledger:薪資健保費、勞保費記現金、發票 received(無發票可收,比照 11/28 勞保費);代墊走 bank,撥還日為次月 5 號。zawa 說收到的發票沒記時,先用金額與說明查帳,查無再補記。
+🟡 Medium: [偏好] hr 12/29 會計要 12 月薪資作帳,AI 做了產薪頁「依班表預估」按鈕與明細 CSV(v1.34.2),zawa 看完說不適合,要求還原(git revert 發 v1.34.3,不改歷史)。他要的是既有「檢視」月中就是預估,月底再加獎金。提新功能前先想能否改既有畫面行為,不另加按鈕或畫面。
+🟡 Medium: [決策] hr v1.34.4 計薪改為時薪與月薪都只看班表加工時更正,實際打卡不影響金額。移除遲到扣款、曠職扣款、遲到破全勤;全勤改為當月無事假。整月沒排班時數 0。§39 國定假日有排班即算出勤,整天請假不算(國定假日都用調移)。缺卡只靠排班頁「與打卡對照」查,列到昨天。
+🟡 Medium: [決策] hr v1.34.4 月薪加班只算工時更正的延後下班。每個班段各自超過 30 分才算,以 30 分為單位捨去(兩段不合計),提早上班不算,加班核准不再影響薪資,休息日同規則。門檻與單位放 rate_tables.params(預設 30,免 migration)。工時更正頁要開放月薪員工,否則月薪加班永遠是 0。
+🟡 Medium: [專案狀態] hr v1.34.4 月中作帳:月份未過完(台灣時間)時確認鎖定停用且後端擋,列表、檢視與列印薪資單標「預估(依班表)」,CSV 檔名加 _預估,已鎖定期不標。待確認單:261229remove-quarterly-bonus(出勤頁彙總與加班核准卡因季獎金工時仍讀 attendance 表,待一起刪)、月薪建議更正、46h 加班警示。
+🟡 Medium: [經驗] 政策改變使 golden 快照必須重產時,先在計畫列出會變的原因與各自的獨立期望值,實作後寫 diff 檔逐項對照,清單外的差異當 bug 修程式,不改快照。hr v1.34.4 用這法,時薪員工明細逐項不變。
