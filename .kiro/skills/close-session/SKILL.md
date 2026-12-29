@@ -50,6 +50,16 @@ git ls-files --error-unmatch .env 2>/dev/null && echo "⚠️ .env 被追蹤了!
 
 `~/orca/projects/repoManager/contexts/memory/pending-review.md` 有未打勾(`- [ ]`)的項目時,在收尾報告最後列出數量並提醒 zawa。zawa 說要套用哪幾項才改 `rules/`,AI 不自己套用。
 
+## 步驟 3d:kiro-cli 自動更新狀態
+
+```bash
+python3 ~/orca/projects/repoManager/scripts/kiro_update.py status
+```
+- 輸出以 `OK:` 開頭 → 不報。
+- 輸出以 `WARN:` 開頭 → 收尾報告最後一句之前,另起一行提醒 zawa,原文照抄 WARN 行。
+- 腳本不存在或執行失敗 → 只回報,不擋收尾。
+- 細節與排程見 `docs/new-machine.md` §10。
+
 ## 步驟 4:清理暫存
 
 依 `docs/repo-standard.md` §3 第 4 步:刪本 session 由 AI 建立且工作已完成的 `tmp/` 檔,其餘先問 zawa。只刪 `tmp/` 內的檔,逐檔刪,不用 `rm -rf`。回報刪了哪些、留了哪些。

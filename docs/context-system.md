@@ -110,7 +110,7 @@ ai_session_export 用**狀態檔**(預設在 `~/.local/share/ai-session-export/`
 | 備份 repo | `~/proj/my/private_session_data` → `zawachu-cloud/private_session_data`(private) | 只有加密檔。 |
 | 金鑰 | `~/proj/my/age.txt`(600,不在任何 repo) | **金鑰遺失 = 備份無法還原**。要另外安全保存(例如密碼管理器)。 |
 | 存檔 | `~/.local/share/ai-session-export/{kiro,claude_code}/`、`logs/cron.log` | 權限 700/600。 |
-| cron | `30 12 * * *` | 已安裝;另一筆 `kiro-cli update` 未動。 |
+| cron | `30 12 * * *` | 已安裝。kiro-cli 自動更新是另一筆(每小時 `kiro_update.py run`),見 `docs/new-machine.md` §10。 |
 
 gitleaks 有命中時,cron **不備份**並以 exit 2 結束,看 `logs/gitleaks-last.json`(原值已遮蔽),到 `redact.py` 補規則後 `--full` 重匯。
 

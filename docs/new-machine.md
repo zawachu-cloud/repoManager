@@ -150,11 +150,21 @@ claude          # 依畫面登入
 
 ## 10. crontab
 
-只裝每週更新 kiro-cli 這一行(`crontab -e`,已有其他內容就追加):
+只裝 kiro-cli 自動更新這一行(`crontab -e`,已有其他內容就追加):
 
 ```
-0 8 * * 1 kiro-cli update --non-interactive
+17 * * * * /usr/bin/python3 ~/orca/projects/repoManager/scripts/kiro_update.py run
 ```
+
+每小時跑一次,因為機器沒開的時段 cron 不會補跑。腳本自己判斷距上次成功滿 7 天才執行 `kiro-cli update --non-interactive`,所以開機後最多一小時就會補上。
+
+狀態與 log 在 `~/.local/state/kiro-update/`(`state.json`、`update.log`),重開機不會消失。查看狀態:
+
+```bash
+python3 ~/orca/projects/repoManager/scripts/kiro_update.py status
+```
+
+輸出 `OK:` 或 `WARN:`(更新失敗、超過 14 天沒成功、從未成功)。`/close-session` 收工時也會印這一行。
 
 **不要**裝 `session-export.sh`(12:30)與 `heartbeat.py reflect`(週三)。原因見下節。確認 cron 有跑:`systemctl is-active cron`。
 

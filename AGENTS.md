@@ -52,6 +52,7 @@ repoManager/
 ├── scripts/
 │   ├── sync-kiro.sh               # 把 ~/.kiro/ 的 agent 與 pipeline skill 同步回 templates/.kiro/
 │   ├── self-update.sh             # 對腳本所在 repo 做 git pull --ff-only,不安全就略過;session-export.sh 開頭與 /close-session 呼叫
+│   ├── kiro_update.py             # kiro-cli 每週自動更新:cron 每小時 run(滿 7 天才更新、失敗 24h 後重試),status 給 /close-session;見 docs/new-machine.md §10
 │   ├── session-export.sh          # 對話匯出:cron 每天 12:30 全部增量+加密備份;--current 給 /close-session
 │   ├── session_archive.py         # 存檔 age 加密備份 / 還原(→ private_session_data)
 │   ├── semantic_search.py         # 本地語意搜尋(Ollama):index / query,給 /recall 用
