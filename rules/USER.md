@@ -41,6 +41,7 @@
 - `lamda-stage-Seoul`:stage(Seoul) Telegram Lambda 的通道別名對照表(別名、群組),純文件 repo。待 zawa 補群組名;來源截圖含 token,不放進 repo。
 - `dbUpgrade`:後台 DB MySQL 5.7→8.0 升級 runbook(RD01-6342)。近期:改一次一台、同機所有庫一起升級,先做 Stage `stage-bk-db-hk1-g1`;已交只讀收集腳本,等維運回傳。
 - `wolf-p`:wolf-p.online 網站維護(純靜態站,內容在 site/,部署見 docs/deploy.md)。近期:匯入部署包 20261218;待確認主機 webroot 實際路徑,以及移除舊 sendmail.php 並撤銷其 Gmail 應用程式密碼。
+- `dev-security`:AWS CISO 90 天資安計畫步驟 05(GitLab、CI/CD 與安全修補,Day 61–75)的工作文件,之後放 CI 掃描範本與盤點腳本。近期:建立 AGENTS.md、05 範圍與驗收追蹤、原始報告 HTML;下一步 W1 盤點 GitLab bu00、bu01 的 repo(待選 API 或網頁人工查)。
 
 ## 工作偏好(已確認)
 
