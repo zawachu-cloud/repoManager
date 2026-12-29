@@ -4,7 +4,7 @@
 cron calls `kiro_update.py run` every hour; it only runs `kiro-cli update` when the last success is
 7 days old. `kiro_update.py status` prints one line for /close-session. State and log live in
 ~/.local/state/kiro-update/ (override with KIRO_UPDATE_STATE_DIR; kiro-cli with KIRO_CLI;
-"now" with KIRO_UPDATE_NOW, tests only)."""
+update timeout seconds with KIRO_UPDATE_TIMEOUT; "now" with KIRO_UPDATE_NOW, tests only)."""
 
 from __future__ import annotations
 
@@ -80,7 +80,9 @@ def should_run(state: dict, current: datetime) -> bool:
 
 
 def save_state(directory: Path, state: dict) -> None:
-    (directory / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp = directory / "state.json.tmp"
+    temp.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temp, directory / "state.json")
 
 
 def append_log(directory: Path, line: str) -> None:
@@ -92,15 +94,17 @@ def attempt_update(cli: str | None) -> tuple[bool, str]:
     """Run the update once. Returns (ok, error text)."""
     if cli is None:
         return False, "找不到 kiro-cli(PATH 與 ~/.local/bin 都沒有)"
+    timeout = update_timeout()
+    env = {**os.environ, "PATH": f"{Path.home() / '.local' / 'bin'}:{os.environ.get('PATH', '')}"}
     try:
         proc = subprocess.run([cli, "update", "--non-interactive"], capture_output=True, text=True,
-                              timeout=update_timeout())
+                              timeout=timeout, stdin=subprocess.DEVNULL, env=env)
     except subprocess.TimeoutExpired:
-        return False, f"update 逾時(超過 {update_timeout():g} 秒)"
+        return False, f"update 逾時(超過 {timeout:g} 秒)"
     except OSError as exc:
         return False, f"無法執行 kiro-cli:{exc.strerror or type(exc).__name__}"
     if proc.returncode != 0:
-        return False, f"update exit {proc.returncode}: {output_tail(proc.stdout + proc.stderr)}"
+        return False, f"update exit {proc.returncode}: {output_tail(proc.stdout + "\n" + proc.stderr)}"
     return True, ""
 
 

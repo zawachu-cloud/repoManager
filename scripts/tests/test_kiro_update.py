@@ -18,9 +18,12 @@ echo "$*" >> "$FAKE_DIR/calls"
 case "$1" in
   --version) echo "kiro-cli $(cat "$FAKE_DIR/version")" ;;
   update)
+    echo "$PATH" > "$FAKE_DIR/update_path"
+    readlink /proc/self/fd/0 > "$FAKE_DIR/update_stdin"
     [ -n "$FAKE_SLEEP" ] && sleep "$FAKE_SLEEP"
     if [ "${FAKE_EXIT:-0}" != "0" ]; then
       for i in 1 2 3 4 5 6 7 8; do echo "noise line $i"; done
+      [ -n "$FAKE_PARTIAL" ] && printf "partial tail"
       echo "update exploded" >&2
       exit "$FAKE_EXIT"
     fi
@@ -125,7 +128,7 @@ class FailureTest(KiroUpdateTestCase):
         self.assertEqual(state["last_success"], "2026-01-10T08:00:00+08:00")
         self.assertIn("exit 3", state["last_error"])
         self.assertIn("update exploded", state["last_error"])
-        self.assertNotIn("noise line 1\n", state["last_error"])
+        self.assertNotIn("noise line 3", state["last_error"])
         self.assertIn("fail", self.log_lines()[-1])
 
     def test_timeout_is_recorded_as_failure(self):
@@ -145,6 +148,10 @@ class FailureTest(KiroUpdateTestCase):
         self.assertEqual(state["last_result"], "fail")
         self.assertIn("找不到 kiro-cli", state["last_error"])
 
+    def test_output_without_trailing_newline_is_not_glued_to_stderr(self):
+        self.run_script("run", now="2026-01-10T08:00:00+08:00", FAKE_EXIT="3", FAKE_PARTIAL="1")
+        self.assertIn("partial tail | update exploded", self.state()["last_error"])
+
     def test_failed_attempt_is_not_retried_within_24_hours(self):
         self.run_script("run", now="2026-01-10T08:00:00+08:00", FAKE_EXIT="3")
         (self.fake_dir / "calls").unlink()
@@ -157,6 +164,42 @@ class FailureTest(KiroUpdateTestCase):
         self.run_script("run", now="2026-01-11T08:00:00+08:00")
         self.assertEqual(self.state()["last_result"], "ok")
         self.assertEqual(self.state()["last_success"], "2026-01-11T08:00:00+08:00")
+
+
+class CronEnvironmentTest(KiroUpdateTestCase):
+    """cron gives PATH=/usr/bin:/bin and no KIRO_CLI; kiro-cli is only found under ~/.local/bin."""
+
+    def setUp(self):
+        super().setUp()
+        self.home = Path(self.tmp.name) / "home"
+        self.local_bin = self.home / ".local" / "bin"
+        self.local_bin.mkdir(parents=True)
+        self.env.pop("KIRO_CLI")
+        self.env["PATH"] = "/usr/bin:/bin"
+        self.env["HOME"] = str(self.home)
+
+    def test_run_finds_kiro_cli_in_local_bin_when_path_is_minimal(self):
+        (self.local_bin / "kiro-cli").write_text(FAKE_KIRO)
+        (self.local_bin / "kiro-cli").chmod(0o755)
+        result = self.run_script("run", now="2026-01-10T08:00:00+08:00")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.update_calls(), ["update --non-interactive"])
+        self.assertEqual(self.state()["last_result"], "ok")
+
+    def test_run_records_failure_when_local_bin_has_no_kiro_cli(self):
+        result = self.run_script("run", now="2026-01-10T08:00:00+08:00")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = self.state()
+        self.assertEqual(state["last_result"], "fail")
+        self.assertIn("找不到 kiro-cli", state["last_error"])
+
+    def test_update_runs_with_local_bin_first_on_path_and_no_stdin(self):
+        (self.local_bin / "kiro-cli").write_text(FAKE_KIRO)
+        (self.local_bin / "kiro-cli").chmod(0o755)
+        self.run_script("run", now="2026-01-10T08:00:00+08:00")
+        path = (self.fake_dir / "update_path").read_text().strip()
+        self.assertEqual(path, f"{self.local_bin}:/usr/bin:/bin")
+        self.assertEqual((self.fake_dir / "update_stdin").read_text().strip(), "/dev/null")
 
 
 class LockTest(KiroUpdateTestCase):
@@ -205,6 +248,12 @@ class StatusTest(KiroUpdateTestCase):
         self.assertTrue(line.startswith("WARN:"), line)
         self.assertIn("14", line)
         self.assertIn("2026-01-10", line)
+
+    def test_status_shows_actual_days_when_20_days_stale(self):
+        self.run_script("run", now="2026-01-10T08:00:00+08:00")
+        line = self.status_line("2026-01-30T08:00:00+08:00")
+        self.assertTrue(line.startswith("WARN:"), line)
+        self.assertIn("已 20 天沒更新成功", line)
 
     def test_status_warns_when_never_updated(self):
         line = self.status_line("2026-01-10T08:00:00+08:00")
