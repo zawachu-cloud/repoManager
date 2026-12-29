@@ -66,6 +66,6 @@ def print_summary(report: Report, entries: list[RepoEntry]) -> None:
         if entry.config_name:
             print(f'   {entry.orca_project}: bash ~/.config/{entry.config_name}/orca-setup.sh "$ORCA_WORKTREE_PATH"')
     print("2. crontab 只加這一行(不要加 session-export 與 heartbeat):")
-    print("   0 8 * * 1 kiro-cli update --non-interactive")
+    print("   17 * * * * /usr/bin/python3 ~/orca/projects/repoManager/scripts/kiro_update.py run")
     print("3. 建 ai_session_export 的 venv(/close-session 的 session-export.sh --current 需要)。")
     print("4. 登入:kiro-cli login、claude。")
