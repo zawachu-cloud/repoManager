@@ -27,7 +27,7 @@
 - `income_ana`:火鍋店營收與人力成本分析。已停用:zawa 不再使用,外送平台與損益分析改在 hr 記帳。
 - `stocktake`:店員手機盤點庫存與採購建議信。近期:品項供應商單選、移除分類、目錄顯示最新盤點量(v1.4.2)、最小叫貨單位(v1.5.0)。
 - `innerDoc`:公司人事表單(試用期、離職、資遣、招募)的 Markdown 原始檔與 PDF 轉出,改 md 再轉檔。
-- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:單一 clone(舊路徑為 symlink)、ops agent、名詞表改選配、heartbeat 先 rebase 再 push。
+- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:kiro-cli 自動更新改每小時檢查、滿 7 天補跑(失敗時收工提醒)、ops agent、名詞表改選配、heartbeat 先 rebase 再 push。
 - `food_delivery`:火鍋店外送平台定價(foodpanda vs Uber Eats 實收比較),用 Sheets API 把 Uber 建議價同步到 Google 試算表。近期:foodpanda 抽成改用 35% 計算、鍋底 Uber 價以 160 起整體平移。
 - `ai_session_export`:對話存檔匯出工具(fork 自 upstream),含 Kiro adapter 與遮罩,cron 每天增量匯出。
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
