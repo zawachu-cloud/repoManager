@@ -62,8 +62,6 @@ Date: 2026-11-23
 
 🟡 Medium: [決策] hr、hr_db、stocktake 的 AGENTS.md 與全域 USER.md 重複的 DB additive 規則和行數上限,改成指向全域規則,只留 repo 自己的細節。同一條規則只寫一處。
 🟡 Medium: [決策] sync 時發現 `~/.kiro/agents/` 被 Orca 工具加了 hooks,內含這台電腦專用路徑,不放進 templates 備份。只 commit 自己改的檔。
-🟢 Low: [發現] 備份到 private_session_data 的檔案以雜湊命名,對照表加密另存,GitHub 上看不到對話標題。gitleaks 會把本機備份索引(sha256)誤判成金鑰,要在 `.gitleaks.toml` 排除,否則 cron 備份被擋。
-🟢 Low: [決策] 要從存檔移除某個 session 得做三件事:刪 Markdown 並移出索引、加進匯出排除清單(否則 cron 會重匯)、加密備份的 git 歷史仍留舊版。zawa 要求刪記憶時,只刪 OBSERVATIONS 等記憶,對話存檔預設保留。
 🟡 Medium: [決策] .kiroignore 會擋指定讀取,.gitignore 只讓搜尋略過;tmp/ 只放 .gitignore。起因:hr 的 .kiroignore 擋 tmp/,pipeline 讀不回計畫檔與 zawa 放的資料。
 
 Date: 2026-11-24
@@ -86,8 +84,6 @@ Date: 2026-11-26
 
 🟡 Medium: [決策] /pipeline 中型以上任務完成後,doc 階段把計畫的「問題」「解法」「實作決定」「不做的範圍」四段存進該 repo 的 `docs/issues/[YYMMDD]<slug>.md`(狀態「已完成」,不開 branch);「實作提示」不存,小型任務不存。close session 刪 `plan-*` 前要確認已存檔。理由:tmp/ 的計畫檔會被清掉,決策與取捨需要留在版控。
 
-🟢 Low: [決策] mattpocock to-spec 的完整情境清單與 prior art 欄位評估過,zawa 決定先不加進 plan-template.md,之後有需要再議。
-
 🟡 Medium: [待辦] 專案搬到 ~/orca/projects 延後:zawa 要先用 orca 2~3 週再決定,期間不動作。現況 repoManager 有兩份 clone(~/proj/my/repoManager 是 cron 使用,~/orca/projects/repoManager 是 orca 使用),都推同一個 main;文件與腳本仍有多處寫死 ~/proj/my。
 
 Date: 2026-11-26
@@ -103,9 +99,6 @@ Date: 2026-11-26
 🟡 Medium: [專案狀態] hr 首輪 /improve-codebase-architecture 掃出 9 項,v1.27.1 到 v1.27.9 完成:薪資前處理共用(排班預估與產薪同一段,不含離職結清、季獎金、12 月國定假日加倍)、台灣時間收進 lib/taipei-time.js、跳脫與金額格式收進 lib/format.js、LINE Pay 寫入失敗補償還原、core.js 與 4 個大檔拆子目錄。候選 7(工資上限規則兩份)觀望。
 🟡 Medium: [決策] hr LINE Pay 記帳:入帳日為交易日後第 2 個銀行營業日(不是日曆 +2)。v1.32.2 起收入只記賣價,不再每天自動記手續費,改每月依發票記一筆(日期歸屬月 5 號、類別手續費、發票已收)。代價是月中銀行推估多出當月累計手續費。v1.25.4 類別欄選收入/支出,新增後保留方向、管道、日期。
 🟡 Medium: [偏好] zawa 看不懂用日期、編號指稱筆記的整理項目。需要他決定的事要寫成白話問題;合併重複筆記這類 AI 能自己決定的維護,直接做,不列合併清單。
-🟢 Low: [專案狀態] repoManager 的 heartbeat.py 超過 400 行,已拆成三個檔(各約 120~200 行),28 項測試通過。週三回顧現在同時讀 ~/orca/projects 與 ~/proj/my。
-🟢 Low: [發現] psapi-dotnet 的 GetHostGameInfo 快取 key 含 access_token,命中率低,且回應含玩家注單號卻允許中間層快取 60 秒。RD01-7178 的建議是拆兩段快取並改 private,待 zawa 確認。
-🟢 Low: [發現] psapi-dotnet 簽章規劃發現兩個實作風險:BaseRequest.ToString() 不做 URL 編碼,HostApi 的 HttpClient 開著自動轉址。開 sign_enable 的 host 要處理這兩點。
 
 Date: 2026-11-26
 
@@ -119,14 +112,10 @@ Date: 2026-11-27
 🟡 Medium: [決策] /pipeline 新增批次模式(`/pipeline 批次做 A、B、C`):開頭把所有待決事項合成一輪問完,之後不再互動;新待決事項就先擱著做下一項;大型高風險項單獨開 session;約 5 個中型任務換 session。起因:hr 一批任務被切成多個 session。
 🟡 Medium: [決策] hr 資料存取層採方案 A:mock 改用記憶體假 Supabase(lib/fake-supabase/),資料函式只留雲端寫法,真 RLS 測試另開題。遷移已完成(v1.32.3 薪資單、v1.32.6~v1.32.7 收支、獎懲、離職結清,mockStore 刪除,1329 測試全綠)。遷移中 12 處沒檢查 error 的寫入與 3 處線上行為改成報錯;線上落差列單不順手修。進度見 docs/issues/261126data-fake-client-batch*.md。
 🟡 Medium: [專案狀態] stocktake v1.3.0 到 v1.3.2:店長逐項設半單位與安全量,店員盤點時看不到安全量。只有店長與老闆有「採購」鍵,按下後依廠商彙整低於安全量的品項,經 Edge Function 與 Brevo 寄給多位收件者。不做 10 天自動換算,防重複寄送暫不做。
-🟢 Low: [決策] Supabase 存取權杖屬於帳號層級,同帳號的 hr 與 stocktake 可共用。zawa 自己把它複製進 stocktake 的 .env,AI 不自行讀別的 repo 的憑證,等 zawa 授權。Brevo 金鑰則每個專案各產一把,只由 zawa 貼進 Supabase Secrets。
 🟡 Medium: [決策] food_delivery 的 Uber 建議價目標是兩平台每單實收相同:Uber 價 = foodpanda 上架價 × 0.794(foodpanda 抽成 35%、Uber 33.5%,不含提袋費)。鍋底另加價,使最低價為 160,全部鍋底平移,保留價差。參數放 Google 試算表,抽成變動時改參數格即可。
 🟡 Medium: [決策] psapi-dotnet v1.4.28:GetHostGameInfo 的快取拆兩段。商戶與遊戲設定的 key 拿掉 access_token 後共用 60 秒,history_sn 每次即時查,每次回傳快取的副本。ResponseCache 由 public 改 private,避免 CDN 存含注單號的回應。history_sn 有值的情況 dev 沒測到。
-🟢 Low: [專案狀態] psapi-dotnet v1.4.29 起,每個 instance 啟動時寫一筆 `[Startup] GameAPI started version=...`,與 /Version 同一個版號來源。驗證 prod log 時先 grep 它。RD01-7181 對 v1.4.23 的 log 驗證通過,已在 Jira 回覆。
 🟡 Medium: [發現] psapi-dotnet 的 UpsDeposit:URL 的 rate 是儲值加成倍率,入帳 = amount × rate;出金門檻倍率是 DB 的 ups_game_setting.threshold_rate,門檻 = 入帳 × threshold_rate。要「入帳 1 萬、門檻 2 萬」得用 rate=1 加上 threshold_rate=2。
 🟡 Medium: [偏好] devDB 要建與 mis 同級的帳號時,AI 先指出它與權限集中化方向相反並提出較小權限方案。zawa 說明這是 dev 庫、不用那麼小心,要求比照 zawa_chiu,AI 照辦並在 history 記軌跡。dev 庫的權限決定可以較寬鬆,prod 不適用。
-🟢 Low: [決策] /orca-onboard 只需在 orca UI 設 setup hook,archive 不用設:orca-setup.sh 只建 symlink,worktree 收掉時 symlink 自然消失。go-accounting-etl 已套用。orca CLI 沒有設 hook 的命令,這步由 zawa 手動做。
-🟢 Low: [發現] hr 寄信流程:前端呼叫 Supabase Edge Function(send-payslip、send-schedule),函式驗身分與 MFA 後從資料庫取收件人,再打 Brevo API。stocktake 的採購信沿用同一套做法。
 
 Date: 2026-11-30
 
@@ -201,7 +190,7 @@ Date: 2026-12-07
 🟡 Medium: [偏好] hr:zawa 每月要重複確認「撥多少給負責人」時,AI 建議做成系統勾選框與撥還卡,不靠說明欄寫「代墊」的約定,zawa 同意。重複的人工對帳,優先做成系統欄位,不用文字約定。
 🟡 Medium: [發現] hr 店內現金推估現值轉負,原因是兩筆房租代墊的付款管道誤記為現金。12/03 改日期時管道沒跟著改,12/05 日期一到就從現金扣掉。這是資料誤記,不是程式錯。推估值突然變動時,先查「入帳日剛到」的筆,再比對盤點。
 🟡 Medium: [決策] hr 代墊規則由 zawa 明訂:代墊一律走銀行,帳歸購買當月,下月 5 號才從銀行轉給負責人,遇週末也不順延。記帳時 spend_date 填轉出日,period_ym 填歸屬月。
-🟢 Low: [發現] hr 用 `/ledger` 直接寫 DB 的帳,系統修改紀錄不會留痕跡,網頁記帳會留。AI 已提議開單,zawa 尚未決定。每月 5 號發的員工薪資,period_ym 記上個月。
+🟢 Low: [發現] hr 用 /ledger 或 AI 直接改 prod(含發票已收)原本不留 audit_logs。v1.33.0 加 DB audit trigger 後已解(docs/issues/261207ledger-skill-audit-log.md),/ledger 寫入後要核對稽核筆數。每月 5 號發的員工薪資,period_ym 記上個月。
 🟡 Medium: [決策] hr v1.32.1:付款管道新增 foodpanda、Uber Eats,入帳算進銀行推估。每期撥款記 3 筆:收入(扣促銷折扣後的交易金額小計)、佣金、拒單費。佣金與拒單費綁定收入筆,入帳日為撥款日,歸屬月為結算月。商家促銷折扣沒進帳,不另記。
 🟡 Medium: [專案狀態] hr 新增 `/delivery-payout` skill,流程為給對帳檔、三道金額核對、列明細、等 yes、寫入。目前只有 foodpanda 後半月已入帳,Uber Eats 等第一份對帳檔再補。前半月撥款日 zawa 說實際做時再記。名詞表已定案「外送平台撥款」「結帳週期」。
 🟡 Medium: [專案狀態] income_ana:zawa 說明不會再用它,外送平台改在 hr 記帳。USER.md 該行的方向描述(用 hr ledger 重算 10 月損益)要更新或移除。
@@ -221,7 +210,6 @@ Date: 2026-12-08
 🟡 Medium: [偏好] hr 名詞表:zawa 認為「入帳日」「銷售日」是一般欄位名,太泛用,不適合當名詞表詞條,AI 已刪除。名詞表開頭規則補一句「欄位名的一般日期不收」。「歸屬月份」「手動變動」「外送平台撥款」「結帳週期」經 zawa 確認後定案。
 🟡 Medium: [決策] hr 店內現金盤點的日期規則:營業結束後點的填當天,隔天早上點的填前一天,否則當天收支不會算進推估。12/06 補了一筆盤點,之後推估與實點對不上就從這天往後查。
 🟡 Medium: [決策] hr `/ledger` 記帳慣例:「勞工退休金」依 zawa 指定歸薪資類,管道現金,發票 pending。蝦皮購買的代墊,payee 填「蝦」、類別耗材雜支、note「蝦_品名 代墊」。庫內已有同金額同日的既有筆時,先問是不是同一筆,是就只改該欄位,不新增。
-🟢 Low: [發現] hr 用 `/ledger` 直接寫庫不留修改紀錄的問題,已開單 docs/issues/261207ledger-skill-audit-log.md(branch issue/ledger-skill-audit-log),狀態待確認,這次沒改程式。
 🟢 Low: [專案狀態] hr 已開單 docs/issues/261207docs-dedupe-phone-pin.md:「PDF 密碼是手機末 4 碼」與打卡碼說明重複寫在多份文件,要收成一處,其餘指向它。同單記錄 requirements.md 有一處指錯章節。
 🟢 Low: [發現] psapi-dotnet 分析維運交的 nginx log 時,維運的遮罩清單漏了 password[]、host_user、account 這類參數名,約有 37 筆帳密類參數沒遮。攻擊者還送過 prefix[$ne] 這種查詢注入寫法。給維運的指引下次補齊遮罩參數名。
 🟢 Low: [專案狀態] store-menu:「鯛魚」改「台灣鯛」,價格不變。原有測試禁止出現「台灣」二字(防舊品項「台灣豬肉片」回來),已縮成「台灣豬」。worktree 沒有自己的 .venv,build 借用 ~/orca/projects/store-menu/.venv。
@@ -243,7 +231,6 @@ Date: 2026-12-10
 🟡 Medium: [發現] hr LINE Pay 手續費發票由兩家賣方各開一張,合計對的是撥款入帳月(不是交易月),次月 3 號左右就會收到。逐筆 2.31% 估算與發票每月差幾元,所以改以發票為準。12 月發票收到後,貼給 /ledger 記一筆。
 🔴 High: [經驗] 刪正式資料前列的待刪清單可能漏筆。hr 刪每日手續費時,清單漏了一筆 period_ym 為空的舊筆,是 code 刪後驗「剩餘應為 0」才發現。大量刪除流程要含刪後讀回驗證,不符就停下問 zawa,不自行擴大刪除範圍。
 🟡 Medium: [決策] hr Uber Eats 撥款比照 foodpanda 拆 3 筆:銷售額為收入,平台服務費與修正扣款為手續費類支出並綁定收入筆。服務費有發票,直接扣款的修正扣款不需發票。已寫進 /delivery-payout skill,第一份對帳摘要成為格式實例。
-🟢 Low: [發現] hr 由 AI 直接改 prod 的發票狀態(已收),不會寫 audit_logs,網頁按已收才會。這是 261207 audit-log 議題的又一個實例,方向仍待 zawa 決定,這次沒補寫。
 🟡 Medium: [決策] store-menu 外帶點餐單與內用單共用 menu.yaml,build 同時產出 menu.* 與 takeout.*。鍋物價為內用價減 takeout.soup_discount(85),不做素食湯底,頁首改黑底「外帶」字樣不放填寫欄。外帶加點 9 項放原素食湯底位置,小菜空白列用 takeout.sides_blank_rows 覆蓋。
 🟡 Medium: [決策] store-menu 外帶單底部「貼心叮嚀」改成「食材產地」7 條(豬、牛、牛五花、羊、台灣鯛的產地,加重組肉僅供熟食與更換菜品聲明)。名詞定案:組合肉就是重組肉。內用單暫不加。
 🟡 Medium: [待辦] store-menu 產地與重組肉標示文字是憑記憶寫的,尚未對照食藥署公告;內用是否也要標,取決於店內有沒有海報或立牌。兩項已記在 AGENTS.md 待辦。
@@ -284,7 +271,7 @@ Date: 2026-12-14
 🟡 Medium: [偏好] hr /ledger:食材供應商(鼎宇、陳家肉品、統佑、好運通、米樂家等)的支出類別要設「食材」,因為 zawa 靠類別找帳。他要求把類別空白的供應商筆補上。把這個預設寫進 skill 的提議還沒回覆。信用卡收入管道用 creditcard,入帳日記當日。
 🟡 Medium: [專案狀態] hr 第三輪 /improve-codebase-architecture(zawa 指定只挑一件):選收支記帳資料層改走假 Supabase,假 client 補 `.or()` 解析,預計 v1.32.6。planner 沒有 shell,報告檔名日期取最新版日期(261210),不是今天。
 🟡 Medium: [專案狀態] ansible v1.0.28:backstage 部署排除 app/google-drive-credentials.json 與 google-api.json。artifact 內的刪除,目標機既有的保留,目標機沒有就不會有,維運要手動放。流程是先 sync 到測試機給 RD 驗,RD 回報 OK 才打包。dev 實跑只驗到缺檔情況。
-🔴 High: [偏好] 回覆語言會漂成英文:12/14 psapi-dotnet orchestrator session、12/16~17 psapi-dotnet 與 hr_db 長 session 都再犯,zawa 問過「USER.md 有說用中文嗎」。長 session 與子代理通知後的下一則最容易變英文,每則回覆送出前都要檢查是繁體中文。
+🔴 High: [偏好] 回覆語言會漂成英文,12/14、12/16~17、12/24 在 psapi-dotnet 與 hr_db 的長 orchestrator session 一再犯,zawa 問過「USER.md 有說用中文嗎」。長 session 與子代理通知後的下一則最容易變英文,每則送出前都要檢查是繁體中文。
 🟢 Low: [發現] hr 米樂家 11 月發票含稅總額與未稅相符(未稅乘 1.05),帳上 6 筆合計比發票多 101 元,子集合比對湊不出來,需要發票明細才能查。AI 沒改任何資料。
 
 Date: 2026-12-15
@@ -396,22 +383,20 @@ Date: 2026-12-24
 🟡 Medium: [專案狀態] psapi-dotnet v1.7.1(BU00QA-5224):/Ups/Deposit 與 /Ups/PmcDeposit 查進行中活動時加 rank_type=14(Pcoin),同遊戲的錦標賽、紅包、寶箱不再影響有效期限與錢包到期時間。CreateEvent 的重複檢查先不動,等父卡 BU00QA-5156 定互斥規則。走主線發版,不開 hotfix。
 🟡 Medium: [經驗] 查詢加新篩選條件前,先唯讀盤點既有資料會不會被排掉。BU00QA-5224 發版前查 dev 與 QA,COIN 活動的 rank_type 全是 14,才確認上線後不會有活動無法儲值。prod 沒查,要維運或有權限的人跑。
 🟡 Medium: [專案狀態] psapi-dotnet v1.7.2:/Ups/Deposit 的 rate 為負數、NaN、Infinity 回 status 7;amount 大於 ulong 上限除以 100 回 7;換算結果超出 ulong 回 status 5。float 精度不處理(最多差 1 cent,改 double 要先跟商戶對齊)。UpsRepository.cs 由 838 行拆成 5 個 partial 檔,dev 驗證通過,規格書沒列 /Ups/* 所以不改。
-🟡 Medium: [待辦] psapi-dotnet 拆 UpsRepository 時發現三個既有問題未修:GetUpsLog 的 JOIN 少一個 `=`、exptm 取 occur_time、CreateEvent 的 rate 沒驗範圍(負數或超過 65535 會讓之後每次儲值失敗)。三者都會改變對外回應,是否開單等 zawa 回覆。
+🟡 Medium: [偏好] psapi-dotnet BU00QA-5224:拆 UpsRepository 時發現的三個既有問題已定案。zawa 說只修 bug、不改當初定義,/Ups/Log 只補 JOIN 少的 `=`,exptm 維持等於 dtm;CreateEvent 的 rate 限 1~65535(0 也擋),選嚴格版。
 🟡 Medium: [經驗] /pipeline 發版前的審查若派 planner,它沒有 shell,跑不了 git、build、test,tag report 只能寫成草稿。要交給 code 補跑數字、改標可發版,再合 master 打 tag。tag 後才發現 report 的小筆誤,不為它多一個 docs commit。
 🟡 Medium: [決策] psapi-dotnet 新增 docs/請求簽章RD設定指南.md,給 game server RD 與 host server RD。out_enabled 由 GameAPI 的 auth/logout 與 GS 的 bet/result 共用,順序必須是 GS 先上線簽章、再開 out_enabled,商戶最後才改強制驗章。重跑 v1.7.0.sql 範例的 ON DUPLICATE KEY UPDATE 會把已開線路寫回 0,換 secret 只能用 UPDATE。
 🟡 Medium: [發現] psapi-dotnet 的 REQUEST-BODY-READ-FAILED 是 Warn,卻走 exception logger,NLog 該規則 minlevel=Error,所以一直寫不出來。其他 6 個簽章 marker 正常。general 的 Error 只進當天 log,不進 exception/。建議改用 general logger,寫進下一個未 tag 條目,待 zawa 回 yes。
-🟡 Medium: [決策] dbUpgrade(RD01-6342):維運堅持同一台 MySQL 的所有庫一起升級,zawa 折衷為一次只做一台、先做 Stage,不再一次提供多區步驟。stage-xin-db、prod-event-db 先不管;連線套件相容性先不處理,上線有問題再解。統一化後是否觀察 14 天再升級(A)或同次做(B),zawa 回「不懂」,待用白話再問。
+🟡 Medium: [決策] dbUpgrade(RD01-6342):同台所有庫一起升級,一次一台、先做 Stage。Stage 統一化與升級放同一個維護窗,不再觀察 14 天(已查無應用呼叫、實驗機驗過 rollback);統一化後停寫、dump、搬到新主機的 8.0。runbook 見 docs/261228-stage-upgrade-runbook.md,停機窗約 92 分、預留 3 小時,待驗證。
 🟡 Medium: [專案狀態] dbUpgrade 新增 Stage 只讀收集腳本 docs/261224-stage-collect.sh 與維運說明,未 commit。收庫清單、結構檔、EVENT、帳號與 DEFINER(不收密碼 hash)、全域設定、8.0 相容掃描(保留字 27 個)。lab 5.7 斷言全過。審查必修:my.cnf 剔除要涵蓋 pass、pas 這類縮寫選項,補不鎖表驗證,未驗證的「2 倍空間」要標待驗證。
 🟡 Medium: [決策] dbUpgrade 首次改用 orca:主 clone 仍留 ~/proj/db/dbUpgrade,不搬 orca/projects。.env 單一來源放 ~/.config/dbupgrade/(小寫),主 clone 與 worktree 都用 symlink,補了 orca-setup.sh 與 .env.example(只列 13 個 key)。原本沒有 remote,現已設公司 GitLab private remote,推送前掃過歷史無機密。orca UI 的 setup hook 要 zawa 自己填。
 🟢 Low: [決策] repoManager 的 USER.md 補一行 orca 本機機密通用規則(真實 .env 放 ~/.config/<repo>/,其餘用 symlink),AGENTS.md 補列 /orca-onboard。zawa 同意 /orca-onboard 先留在 repoManager,不搬到全域 skills。
 🟡 Medium: [偏好] hr_db /ledger 記 Uber Eats 撥款時,zawa 說訂單筆數太細,說明欄不寫「（N 筆）」,與先前格式不同。入帳日 zawa 直接給,AI 不推算。AI 要先把格式差異講清楚再讓他確認。
 🟡 Medium: [決策] hr_db「匯入銀行 3 萬」視為現金存進銀行,記成對沖轉帳兩筆(cash out、bank in,is_transfer=true),說明「存現金進銀行」,不計入收支總匯。這不在 /ledger 標準規則內,AI 沿用 12/15 前例並先請 zawa 確認來源。
 🟢 Low: [發現] hr_db docs/schema.md 停在 0054,live DB 的 app_schema_version() 已是 0056。AI 在 hr 本機找不到 0056 的 migration,原因是本機 hr 落後遠端。要不要重產文件與查 0056 來源,待 zawa 回覆。
-🟡 Medium: [偏好] 回覆語言漂成英文又再犯:12/24 psapi-dotnet 的 BU00QA-5224 與 sign-to-gs 兩個 orchestrator session,在 subagent 通知後的幾則回覆是英文。長 session 與通知後的下一則最容易漂,送出前要檢查是繁體中文。
 
 Date: 2026-12-28
 
-🟡 Medium: [偏好] psapi-dotnet BU00QA-5224:zawa 說「只想修 bug,沒有要修當初的定義」,所以 /Ups/Log 只修 JOIN 少的 `=`,exptm 維持等於 dtm 不動。CreateEvent 的 rate 限 1~65535(0 也擋),他選嚴格版。
 🟡 Medium: [決策] psapi-dotnet v1.7.4:CreateEvent 多步寫入加交易。遊戲端交易先寫,後台 event_list 在 commit 前寫,最後才 commit 遊戲端。commit 失敗才用 event_id 補刪後台列,補刪失敗寫 UPS-CREATEEVENT-COMPENSATE-FAILED。
 🟡 Medium: [專案狀態] go-accounting-etl RD01-7379 v1.1.20(HK2-G1 的 1213 死鎖與 1205 等鎖逾時):寫入交易改 READ COMMITTED(啟動檢查 binlog 為 ROW/MIXED,否則退回並 WARN)、程式內兩把鎖、補算拆成 1m/2m/3m、1Min Job 遇鎖重試、log 補表名與時段。驗收 7 天含月初。
 🔴 High: [經驗] 查資料庫鎖衝突,先看 DELETE、INSERT...SELECT 的條件欄位有沒有索引。REPEATABLE-READ 下無索引的全表掃描會鎖整張表。go-accounting-etl 的 26 張表有 20 張沒有時間索引,補算一次 DELETE 約 15 秒,是 1205 的根因。
@@ -431,7 +416,6 @@ Date: 2026-12-29
 
 🔴 High: [經驗] 排程不能綁固定牆上時間。這台 WSL 約 08:50 才開機,repoManager 的 kiro-cli 更新設在週一 08:00 的 cron,從沒跑過,log 放 /tmp 也留不住。改成每小時檢查,用狀態檔記上次成功,滿期補跑,log 放 ~/.local/state。
 🟡 Medium: [專案狀態] repoManager 新增 scripts/kiro_update.py(commit 12fd752)。cron 每小時 17 分跑 run,距上次成功滿 7 天才執行 `kiro-cli update --non-interactive`(未公開旗標),失敗隔 24 小時重試。status 供 /close-session 步驟 3d 使用,失敗或逾 14 天未成功才提醒。真正裝新版會不會中斷執行中的 session 未驗證,syslog 另有 kiro-cli signal 6 崩潰紀錄。
-🟡 Medium: [決策] dbUpgrade Stage 定案統一化與升級放同一個維護窗。5.7 先統一化,隨即刪 zz_deprecated_get_game_list(不再觀察 14 天,因已查過無應用呼叫、實驗機驗過 rollback),再停寫、dump、搬到另一台新主機(2c/8G/300G)的 8.0。runbook 是 docs/261228-stage-upgrade-runbook.md,停機窗估約 92 分、預留 3 小時,待驗證。
 🟡 Medium: [發現] dbUpgrade 用 Stage 7 庫結構在實驗機實測:轉 utf8mb4 會把 MEDIUMTEXT 升成 LONGTEXT。舊快照腳本只正規化 text→mediumtext,也不比欄位預設值,所以 diff 不為空且漏抓預設值差異。已修腳本,並刻意改壞 3 欄做反向測試,確認舊版抓不到、新版抓得到。
 🟡 Medium: [決策] dbUpgrade 新主機 my.cnf:資源類參數(每連線 buffer、IO threads、page_cleaners、io_capacity)採維運 ~/proj/mysql-cnf 的 2c/8G 範本,行為與耐久性參數照來源。max_connections 暫 800,排窗前 Max_used_connections 須低於 560,切換後出現 ERROR 1040 就回退。thread_pool 的 .dll 在 Linux 載不到,先註解,待維運回覆。
 🟡 Medium: [偏好] 給維運的回覆要精簡。zawa 嫌 dbUpgrade 的回覆太多,自己只去問兩個值(thread_pool 是否啟用、Max_used_connections)。需維運回的事編號列在最前面,長文件等定案再附。

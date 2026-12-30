@@ -22,26 +22,26 @@
 
 位於 `~/orca/projects/` 或 `~/proj/my/`。每個專案一行用途,細節放該 repo 的 AGENTS.md。只寫用途與方向,不寫憑證與資料內容(姓名、薪資數字等)。
 
-- `hr`:人事薪資、排班打卡、收支記帳。近期:拆 calcPayslip(v1.32.13)、收支寫入規則下沉到 DB 並由 trigger 留稽核(v1.33.0)、員工戶籍地址欄位(v1.34.0)。
+- `hr`:人事薪資、排班打卡、收支記帳。近期:計薪只看班表與工時更正(v1.34.4)、勞保費率補 2026/27(v1.36.0)、移除季獎金。
 - `hr_db`:hr 的資料庫實驗場(只有 prod),跑 /ledger 每日記帳與 /delivery-payout 外送撥款記帳(列明細、等 zawa 回 yes 才寫)。近期:寫入後核對 audit_logs 筆數、記帳後自動 age 加密備份。
 - `income_ana`:火鍋店營收與人力成本分析。已停用:zawa 不再使用,外送平台與損益分析改在 hr 記帳。
 - `stocktake`:店員手機盤點庫存與採購建議信。近期:品項供應商單選、移除分類、目錄顯示最新盤點量(v1.4.2)、最小叫貨單位(v1.5.0)。
 - `innerDoc`:公司人事表單(試用期、離職、資遣、招募)的 Markdown 原始檔與 PDF 轉出,改 md 再轉檔。
-- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:kiro-cli 自動更新改每小時檢查、滿 7 天補跑(失敗時收工提醒)、ops agent、名詞表改選配、heartbeat 先 rebase 再 push。
+- `repoManager`:repo 標準、context 記憶、skill 與 model routing。近期:kiro-cli 每小時檢查、滿 7 天更新;新電腦建置文件;單一 clone 收斂。
 - `food_delivery`:火鍋店外送平台定價(foodpanda vs Uber Eats 實收比較),用 Sheets API 把 Uber 建議價同步到 Google 試算表。近期:foodpanda 抽成改用 35% 計算、鍋底 Uber 價以 160 起整體平移。
 - `ai_session_export`:對話存檔匯出工具(fork 自 upstream),含 Kiro adapter 與遮罩,cron 每天增量匯出。
 - `semantic-search-skill`:本機 Ollama 語意搜尋,查對話存檔與 OBSERVATIONS,供 /recall skill 使用。
 - `private_session_data`:對話存檔的 age 加密備份 private repo。
 - `store-menu`:巴豆夭火鍋 A4 點餐單,改 menu.yaml 輸出 PDF/PNG。近期:新增台灣鱸魚、魷魚改名刻花魷魚、成本與毛利文件 docs/costs.md;待確認版面、鱸魚產地與 logo 向量。
-- `ai_mkt`:巴豆夭苗栗忠孝店的行銷知識庫,AI 只產草稿。近期:櫃台 A4 立牌(LINE 加好友與 Google 評論 QR,評論不送贈品)、發布包流程、logo 不可改、缺資訊先問 zawa。
-- `ansible`:遊戲服務 Ansible 部署。近期:v1.0.29 backstage 部署呼叫 `/recreate_connection` 帶 `X-Recreate-Token`(prod 由維運向 RD 取得 token),一併打包 gameapi NLog.config log 換行過濾;backstage、gameapi 的 migration 寫版本順序待修。
-- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:v1.6.0.2 Telegram 網址不落 log(BU00QA-5219)、v1.6.0.1 通知通道依環境設定、PQC 評估卡(RD01-7312)結論為不改程式。
-- `go-accounting-etl`:遊戲帳務 ETL(Go):把 1 分鐘資料彙總成小時、日報表寫入 MySQL,含補算與停滯偵測。近期:規劃改走 Athena(Iceberg),規劃文件在 doc/feature/,待 zawa 回覆 9 題。
+- `ai_mkt`:巴豆夭苗栗忠孝店行銷知識庫,AI 只產草稿。近期:聖誕集點活動、元旦只發新年貼文(不加倍點數)、每篇附營業時間。
+- `ansible`:遊戲服務 Ansible 部署。近期:v1.0.29 backstage 部署帶 recreate token,維運 stage 擋下屬設計,待維運向 RD 取 token 填入。
+- `psapi-dotnet`:PlayStar 老虎機平台 GameAPI(.NET 10)。近期:v1.7.x UPS 儲值修正(BU00QA-5224)、請求簽章 RD 設定指南、CodeMender 60 筆資安分類。
+- `go-accounting-etl`:遊戲帳務 ETL(Go):1 分鐘資料彙總成小時、日報表寫入 MySQL。近期:v1.1.20 修死鎖(RD01-7379);改走 Athena 規劃待 zawa 回覆 9 題。
 - `debDB`:高雄 dev DB 的操作記錄與設定,經 ssh 連線。Debezium 已運作並通過維運驗收,異動送到 AWS 供 Athena 查詢;dev DB 的事都用這個 repo。
 - `lamda-stage-Seoul`:stage(Seoul) Telegram Lambda 的通道別名對照表(別名、群組),純文件 repo。待 zawa 補群組名;來源截圖含 token,不放進 repo。
 - `dbUpgrade`:後台 DB MySQL 5.7→8.0 升級 runbook(RD01-6342)。近期:改一次一台、同機所有庫一起升級,先做 Stage `stage-bk-db-hk1-g1`;已交只讀收集腳本,等維運回傳。
 - `wolf-p`:wolf-p.online 網站維護(純靜態站,內容在 site/,部署見 docs/deploy.md)。近期:匯入部署包 20261218;待確認主機 webroot 實際路徑,以及移除舊 sendmail.php 並撤銷其 Gmail 應用程式密碼。
-- `dev-security`:AWS CISO 90 天資安計畫步驟 05(GitLab、CI/CD 與安全修補,Day 61–75)的工作文件,之後放 CI 掃描範本與盤點腳本。近期:建立 AGENTS.md、05 範圍與驗收追蹤、原始報告 HTML;下一步 W1 盤點 GitLab bu00、bu01 的 repo(待選 API 或網頁人工查)。
+- `dev-security`:AWS CISO 90 天計畫步驟 05(GitLab、CI/CD 與安全修補)的工作文件。近期:給 PM 的 1 週、2 週、30 天計畫;W1 用 GitLab SSH 唯讀盤點。
 
 ## 工作偏好(已確認)
 
