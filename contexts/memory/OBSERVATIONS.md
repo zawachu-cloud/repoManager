@@ -444,3 +444,21 @@ Date: 2026-12-29
 🟡 Medium: [決策] hr v1.34.4 月薪加班只算工時更正的延後下班。每個班段各自超過 30 分才算,以 30 分為單位捨去(兩段不合計),提早上班不算,加班核准不再影響薪資,休息日同規則。門檻與單位放 rate_tables.params(預設 30,免 migration)。工時更正頁要開放月薪員工,否則月薪加班永遠是 0。
 🟡 Medium: [專案狀態] hr v1.34.4 月中作帳:月份未過完(台灣時間)時確認鎖定停用且後端擋,列表、檢視與列印薪資單標「預估(依班表)」,CSV 檔名加 _預估,已鎖定期不標。待確認單:261229remove-quarterly-bonus(出勤頁彙總與加班核准卡因季獎金工時仍讀 attendance 表,待一起刪)、月薪建議更正、46h 加班警示。
 🟡 Medium: [經驗] 政策改變使 golden 快照必須重產時,先在計畫列出會變的原因與各自的獨立期望值,實作後寫 diff 檔逐項對照,清單外的差異當 bug 修程式,不改快照。hr v1.34.4 用這法,時薪員工明細逐項不變。
+
+Date: 2026-12-30
+
+🟡 Medium: [專案狀態] hr v1.36.0:勞保費率原本只有 2025-01 一筆 13%(seed 範例值),導致 2025-01 起每月多算 0.5%。migration 0058 新增 2026-01 普通事故 11.5%、2027-01 12%(皆含就保 1%),mock 同步改 11.5%,補依期別切換測試。zawa 決定已發月份不退、不重算,已部署 prod。
+🟡 Medium: [經驗] hr 勞保費率 seed 檔頭寫了「範例,導入前需核對官方公告」,卻被當正式值用了近兩年,測試也寫死舊值,沒人發現。標了範例的參數,導入前要對官方公告,並補依期別切換的測試。文件範例與 DB 值不一致時,以實查 prod 為準。
+🟡 Medium: [專案狀態] hr v1.36.1:roundTWD 先 toPrecision(12) 再 Math.round,修正理論上剛好 .5 的金額被浮點誤差算成 x.4999 而少 1 元。只影響雇主負擔,員工實發不變。golden 快照由 AI 重產並逐項核對 diff。直接呼叫 Math.round 的 severance、leave、wage-cap 等模組沒改。
+🟡 Medium: [專案狀態] hr 12/29 三張待辦連做完成(v1.34.5 到 v1.35.1):產薪頁 46 小時加班警示(休息日工時依勞基法 §36 計入,用原始分鐘加總)、建議更正納入月薪(只列晚退,預填精確分鐘)、移除季獎金、獎懲頁、出勤彙總與加班核准(表保留標 DEPRECATED,migration 0057)、loadEmployees 不再讀 attendance 表。
+🟡 Medium: [專案狀態] hr 有員工要求每週休 1 天且月薪固定。休息日出勤依勞基法 §24 一定要付加班費,現行系統每月金額會浮動。AI 建議新增「約定加班費」欄位(取約定與法定較高者,DB 只新增欄位),另列 6 題待 zawa 回覆,尚未實作。
+🟡 Medium: [決策] bo-star、wolf-p 都是純靜態網站,從部署包匯入 GitLab bu00/rd 的空 repo:網站原檔放 site/,docs/deploy.md 由部署步驟改寫(不寫雜湊與帳密),另有 AGENTS.md,.gitignore 排除 zip、雜湊檔與 tmp/。bo-star 打 v1.0.0,wolf-p 沒有版號、不打 tag。
+🟡 Medium: [偏好] zawa 不要把 bo-star 加進 USER.md「目前的專案」,理由是網站可能都不會再改動。wolf-p 已加。
+🟡 Medium: [決策] dev-security(AWS CISO 90 天計畫的 05)平台以 GitLab 為準,報告的 GitHub、PR 對應 GitLab、MR。zawa 說原報告只是參考、不是時程表,他要先交 1 週、2 週、30 天目標:2027-01-04 起算,截止 01-08、01-15、02-02。W1 用 GitLab SSH 唯讀盤點,SSH 讀不到的設定填待查。
+🟡 Medium: [專案狀態] dev-security 給 PM 的計畫另寫在 docs/pm/1w-2w-30d-plan.md,用白話,不放 W/A 內部編號。zawa 只處理 05,其他階段不理。commit 在 branch zawachiu/first,workspace 沒設 remote,等 zawa 給 GitLab SSH 路徑才能 push。
+🟡 Medium: [專案狀態] psapi-dotnet CodeMender 掃描報告 60 筆(HIGH 15、MEDIUM 23、LOW 22),分成必改、要改不急、不改三類。zawa 要先拿分類文件對外回報再動工,文件在 docs/report/[261230]codemender-triage.md,不引用 repo 內其他文件。15 筆 CSRF 屬 server-to-server、有白名單與驗章,判為風險極低。
+🟡 Medium: [決策] psapi-dotnet:zawa 把 CM-09、11、12(對外 HTTPS 允許無效憑證)改為要改,步驟是先查 prod 的 OUTBOUND-TLS-CERT-INVALID,再把各環境與程式預設都改 false,推翻原本監測到 2027-04 的決定。SendAwardLog 確認是商戶後端呼叫,改掛 IP 白名單並關共用快取(S1-8)。
+🟡 Medium: [偏好] psapi-dotnet 對外回報資安分類時,zawa 會追問「有沒有 HIGH 但不改的」。不改的理由要夠硬,偏弱的(如 SendAwardLog 不驗身分就能查派獎紀錄)AI 要主動標出並建議移入必改。dev log 0 筆無法判斷呼叫方時,以 prod log 或 zawa 確認為準。
+🟡 Medium: [發現] psapi-dotnet 報告 CM-34 的 LaunchService 硬編碼 XOR 金鑰值,被 aux 整理報告時印進 session 輸出。/tmp 的 3 個中間檔因 rm 被擋,只能清空。zawa 需評估是否更換該金鑰,值不記錄。
+🟡 Medium: [專案狀態] ansible v1.0.29 的 backstage_recreate_token 檢查在維運 stage 擋下部署,屬設計行為,目標機未被動到。zawa 決定不改錯誤訊息、不為此重新打包,只寫回覆草稿,請維運向 RD 取 stage token 填入 group_vars。
+🟢 Low: [經驗] hr_db /ledger 品名改寫(豆腐、菇加「好運通-」前綴)只對整個品名完全相等才套用,「臭豆腐」不改。這條規則已寫進 ledger skill。
